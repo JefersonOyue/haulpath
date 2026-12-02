@@ -261,7 +261,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.023 · 2026-12-02</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.024 · 2026-12-02</span></div></div>
     <div class="topbtns"><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -684,36 +684,65 @@ function miles(a,b){var R=3958.8,toR=Math.PI/180;var dLat=(b.lat-a.lat)*toR,dLon
 function hasPt(p){return p&&typeof p.lat==="number"&&typeof p.lon==="number"}
 
 function wait(ms){return new Promise(function(res){setTimeout(res,ms)})}
-var lastCall=0;
-function nomi(q){
+var lastCall=0,GEO_V=2;
+function nomiRaw(params){
   var gap=Math.max(0,lastCall+1100-Date.now());
   return wait(gap).then(function(){lastCall=Date.now();
-    return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us,ca&q="+encodeURIComponent(q));
+    return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=us,ca&"+params);
   }).then(function(r){if(!r.ok)throw new Error("http");return r.json()})
-  .then(function(a){return Array.isArray(a)&&a[0]?{lat:parseFloat(a[0].lat),lon:parseFloat(a[0].lon)}:null});
+  .then(function(a){return Array.isArray(a)?a:[]});
+}
+/* split "IAA, 4226 E Main St, Grand Prairie, TX 75050" into parts */
+function splitAddr(addr){
+  var a=String(addr||"").replace(/\s+/g," ").trim();
+  var zip=(a.match(/\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/)||[])[1]||"";
+  var parts=a.split(",").map(function(x){return x.trim()}).filter(Boolean);
+  var st="",city="",street="",name="";
+  var last=parts.length?parts[parts.length-1]:"";
+  var m=last.match(/\b([A-Z]{2})\b\.?\s*(\d{5}(?:-\d{4})?)?\s*$/i);
+  if(m&&parts.length>=2){st=m[1].toUpperCase();var before=last.slice(0,m.index).trim();
+    if(before){city=before}else{city=parts[parts.length-2];parts=parts.slice(0,-1)}parts=parts.slice(0,-1);}
+  else if(parts.length>=3){city=parts[parts.length-2];parts=parts.slice(0,-2)}
+  for(var i=0;i<parts.length;i++){if(/^\d+[A-Z]?\b/i.test(parts[i])||/\d/.test(parts[i])&&/\b(st|street|rd|road|ave|avenue|hwy|highway|blvd|dr|drive|ln|lane|pkwy|way|ct|fm|cr|co rd|loop|pike|trl)\b/i.test(parts[i])){street=parts[i];name=parts.slice(0,i).join(", ");break}}
+  if(!street&&parts.length){street=parts[parts.length-1];name=parts.slice(0,-1).join(", ")}
+  return {zip:zip,state:st,city:city,street:street,name:name}
+}
+function pickHit(list,zip,needStreet){
+  if(!list.length)return null;
+  var good=list.filter(function(r){var ad=r.address||{};
+    if(zip&&ad.postcode&&String(ad.postcode).slice(0,5)!==zip)return false;
+    if(needStreet&&!(ad.road||ad.house_number))return false;return true});
+  var r=good[0];if(!r)return null;return {lat:parseFloat(r.lat),lon:parseFloat(r.lon),exact:!!(r.address&&r.address.house_number)}
 }
 var geoCache={};
 function locate(p){
-  var c=geoCache[p.addr];if(c){p.lat=c.lat;p.lon=c.lon;p.approx=c.approx;return Promise.resolve(true)}
-  var parts=p.addr.split(",").map(function(x){return x.trim()}).filter(Boolean);
-  var tries=[p.addr];
-  var zip=(p.addr.match(/\b\d{5}\b(?!.*\b\d{5}\b)/)||[])[0];
-  if(parts.length>=3)tries.push(parts.slice(1).join(", "));
-  if(zip)tries.push(zip+", USA");
+  var c=geoCache[p.addr];if(c){p.lat=c.lat;p.lon=c.lon;p.approx=c.approx;p.geoV=GEO_V;return Promise.resolve(true)}
+  var A=splitAddr(p.addr),E=encodeURIComponent;
+  var tries=[];
+  if(A.street&&(A.city||A.zip)){
+    tries.push({q:"street="+E(A.street)+(A.city?"&city="+E(A.city):"")+(A.state?"&state="+E(A.state):"")+(A.zip?"&postalcode="+E(A.zip):""),street:1});
+    tries.push({q:"q="+E([A.street,A.city,(A.state+" "+A.zip).trim()].filter(Boolean).join(", ")),street:1});
+    if(A.zip)tries.push({q:"street="+E(A.street)+"&postalcode="+E(A.zip)+"&country=us",street:1});
+  }
+  tries.push({q:"q="+E(p.addr),street:1});
+  if(A.city)tries.push({q:"q="+E([A.city,(A.state+" "+A.zip).trim()].filter(Boolean).join(", ")),approx:1});
+  if(A.zip)tries.push({q:"postalcode="+E(A.zip)+"&country=us",approx:1});
   var i=0;
-  function next(){if(i>=tries.length)return null;var q=tries[i++];
-    return nomi(q).then(function(hit){if(hit&&isFinite(hit.lat)){p.lat=hit.lat;p.lon=hit.lon;p.approx=i>1;geoCache[p.addr]={lat:p.lat,lon:p.lon,approx:p.approx};return true}return next()})}
+  function next(){if(i>=tries.length)return null;var tr=tries[i++];
+    return nomiRaw(tr.q).then(function(list){var hit=pickHit(list,A.zip,!!tr.street);
+      if(hit&&isFinite(hit.lat)){p.lat=hit.lat;p.lon=hit.lon;p.approx=!!tr.approx;p.geoV=GEO_V;geoCache[p.addr]={lat:p.lat,lon:p.lon,approx:p.approx};return true}return next()})}
   return next();
 }
 function geocodeMissing(onStep){
   var need=[];
-  if(state.start.addr&&!hasPt(state.start))need.push(state.start);
-  if(state.end.addr&&!hasPt(state.end))need.push(state.end);
-  state.stops.forEach(function(s){if(!hasPt(s))need.push(s);if(s.del&&s.del.addr&&!hasPt(s.del))need.push(s.del)});
+  function stale(p){return !hasPt(p)||(!state.example&&!p.gps&&p.geoV!==GEO_V)}
+  if(state.start.addr&&!state.start.gps&&stale(state.start))need.push(state.start);
+  if(state.end.addr&&!state.end.gps&&stale(state.end))need.push(state.end);
+  state.stops.forEach(function(s){if(stale(s))need.push(s);if(s.del&&s.del.addr&&stale(s.del))need.push(s.del)});
   if(!need.length)return Promise.resolve(true);
   var bad=[],k=0;
   return need.reduce(function(pr,p){return pr.then(function(){k++;if(onStep)onStep(k,need.length);
-    return locate(p).then(function(ok){if(!ok)bad.push(p.addr)})})},Promise.resolve())
+    var had=hasPt(p),o={lat:p.lat,lon:p.lon};return locate(p).catch(function(e){if(had)return false;throw e}).then(function(ok){if(!ok&&had){p.lat=o.lat;p.lon=o.lon;return}if(!ok)bad.push(p.addr)})})},Promise.resolve())
   .then(function(){if(bad.length){var e=new Error("notfound");e.list=bad.join("; ");throw e}return true});
 }
 
