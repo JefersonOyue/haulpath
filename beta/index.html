@@ -149,17 +149,18 @@ label.switch{flex-direction:row;align-items:flex-start;gap:12px;cursor:pointer;p
 .step{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px}
 .step button{width:40px;height:36px;padding:0;font-size:22px;font-weight:800;border-radius:9px}
 .step b{font-size:1.3rem;color:var(--fg)}
-.trailer{display:flex;gap:6px;align-items:stretch;padding:10px 8px 22px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);position:relative;overflow:hidden}
-.cab{flex:none;width:34px;border-radius:12px 4px 4px 12px;background:linear-gradient(180deg,#2a2d33,#16181c);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.trailer{display:flex;gap:5px;align-items:stretch;padding:10px 6px 22px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);position:relative;overflow:hidden}
+.cab{flex:none;width:24px;border-radius:12px 4px 4px 12px;background:linear-gradient(180deg,#2a2d33,#16181c);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
 .cab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.62rem;font-weight:900;letter-spacing:.2em;color:var(--accent)}
 .decks{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;position:relative}
 .dl{font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.deck{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding:5px;border-radius:8px;border:2px solid #3a3d44;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.02) 10px 11px)}
-.slot{position:relative;min-width:0;height:84px;padding:4px 3px;border-radius:8px;border:2px dashed #4a4d55;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted)}
+.deck{display:grid;gap:4px;padding:4px;border-radius:8px;border:2px solid #3a3d44;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.02) 10px 11px)}
+.slot{position:relative;min-width:0;height:92px;padding:4px 2px;border-radius:8px;border:2px dashed #4a4d55;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted)}
 .slot.full{border:2px solid var(--cc);background:color-mix(in srgb,var(--cc) 26%,transparent);color:var(--fg)}
 .slot .sn{position:absolute;top:3px;left:4px;font-size:.7rem;font-weight:900;color:var(--muted)}
 .slot.full .sn{color:var(--fg)}
-.slot .sc{font-size:.72rem;font-weight:800;line-height:1.1;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;margin-top:8px}
+.slot .sc{font-size:clamp(.56rem,2.5vw,.72rem);font-weight:800;line-height:1.1;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:normal;word-break:normal;hyphens:none;margin-top:10px;max-width:100%;letter-spacing:-.02em}
+.trailer.narrow .slot .sc{font-size:.5rem;letter-spacing:-.03em}
 .slot .sr{font-size:.66rem;font-weight:700;opacity:.9}
 .slot .se{font-size:.66rem}
 .slot .si{position:absolute;bottom:2px;right:3px;font-size:.55rem;font-weight:900;color:#fff;background:var(--bad);border-radius:4px;padding:0 3px}
@@ -304,7 +305,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.030 · 2026-12-02</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.031 · 2026-12-02</span></div></div>
     <div class="topbtns"><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -1178,7 +1179,7 @@ function slotEl(n,R){var L=loadMap(),id=L[n],c=id&&state.stops.find(function(x){
   b.onclick=function(){openSlot(n)};return b}
 function renderLoad(){var box=$("trailer");if(!box)return;var D=decks(),R=routeNums();$("topN").textContent=D.top;$("botN").textContent=D.bot;box.textContent="";
   var cab=h("div",{cls:"cab"},[h("span",{text:t("front")})]);
-  var top=h("div",{cls:"deck"}),bot=h("div",{cls:"deck"});
+  var M=Math.max(D.top,D.bot,1),gs="grid-template-columns:repeat("+M+",minmax(0,1fr))";var top=h("div",{cls:"deck",style:gs}),bot=h("div",{cls:"deck",style:gs});box.classList.toggle("narrow",M>=6);
   for(var i=1;i<=D.top;i++)top.appendChild(slotEl(i,R));for(var j=D.top+1;j<=D.cap;j++)bot.appendChild(slotEl(j,R));
   box.appendChild(cab);box.appendChild(h("div",{cls:"decks"},[h("div",{cls:"dl",text:t("topDeck")}),top,h("div",{cls:"dl",text:t("botDeck")}),bot,h("div",{cls:"wheels"},[h("i"),h("i"),h("i")])]));
   var lc=$("loadCars");lc.textContent="";var L=loadMap(),inSpot={};for(var k in L)inSpot[L[k]]=1;
