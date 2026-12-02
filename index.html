@@ -58,6 +58,8 @@ button:disabled{opacity:.55;cursor:default}
 .fmtrow code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:12.5px;overflow-wrap:anywhere}
 .fmtn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:800;font-size:13px}
 .fmt p{margin:0;color:var(--muted);font-size:.85rem}
+.wordbox{display:flex;flex-direction:column;line-height:1}
+.vertag{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-top:3px;font-weight:600}
 .ver{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.06em;margin:18px 0 4px;font-family:var(--display);text-transform:uppercase}
 .tpbtn{background:#1d6ff2;color:#fff;border-color:#1d6ff2}
 .tplink{font-weight:700}
@@ -167,7 +169,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine">v1.6 · 2026-12-02</span></div></div>
     <div class="topbtns"><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -294,7 +296,6 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <p class="muted" style="margin:0;font-size:.88rem" data-t="otherHelp">Other costs means tires, maintenance, insurance, tolls and similar, spread per mile. Distances are straight-line miles times 1.2 to estimate road miles.</p>
     <div class="status" id="saveStatus" role="status"></div>
   </section>
-  <footer class="ver" id="verLine">HaulPath v1.5 · 2026-12-02</footer>
 </main>
 <nav class="tabbar" aria-label="Pages"><button type="button" data-go="pickups"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="nav_pickups"></span></button><button type="button" data-go="deliveries"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-t="nav_deliveries"></span></button><button type="button" data-go="route"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="nav_route"></span></button><button type="button" data-go="config"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-t="nav_config"></span></button></nav>
 <div class="modal" id="helpModal" hidden role="dialog" aria-modal="true" aria-labelledby="helpH">
