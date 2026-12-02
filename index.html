@@ -266,8 +266,8 @@ en:{title:"HaulPath",sub:"Pickups in the best order, with the miles, diesel and 
  tapPlan:"Tap Plan best order to put your pickups in the shortest order.",addFirst:"Add pickups first.",mi:"mi",miTotal:"mi total",
  overCap:"Heads up: this trip has more cars than your trailer holds ({cap}). You would need to drop some off before the last pickups.",
  planFirst:"Plan the best order to see miles, diesel and profit. Pay so far: {pay} for {cars} cars.",
- profit:"Your profit after diesel, driver and costs",driverPct:"Driver pay (% of the load)",driverKpi:"Driver pay ({p}%)",driverRow:"Driver: {p}% of {v}",driverHelp:"Driver pay is a % of the full load. Put 0 if you drive yourself.",payFor:"Pay for {cars} cars",milesGps:"Miles (from GPS)",milesEst:"Miles (estimate)",payMile:"Pay per mile",profitCar:"Profit per car",
- dieselRow:"Diesel: {gal} gal at {p}",otherRow:"Other costs: {mi} mi at {p}",totalCost:"Total cost",costMile:"Cost per mile",
+ profit:"Your profit after diesel, driver and costs",driverPct:"Driver pay (% of the load)",driverKpi:"Driver pay ({p}%)",driverRow:"Driver: {p}% of {v}",loadTotal:"Full load",afterDriver:"Left after driver",profitShort:"Your profit",driverHelp:"Driver pay is a % of the full load. Put 0 if you drive yourself.",payFor:"Pay for {cars} cars",milesGps:"Miles (from GPS)",milesEst:"Miles (estimate)",payMile:"Pay per mile",profitCar:"Profit per car",
+ dieselRow:"Diesel: {gal} gal at {p}",otherRow:"Other costs: {mi} mi at {p}",totalCost:"Total cost",costMile:"Truck cost per mile (diesel + other)",
  savedDevice:"Saved on this phone.",findingN:"Finding addresses on the map ({i} of {n})…",savedAcct:"Saved to your account.",saveFail:"Could not save to your account. It is kept on this device for now.",slow:"Your account is slow to answer. Using this device's copy.",
  pasteEmpty:"Paste at least one address first.",readCars:"Read {n} cars from your paste.",readDrop:"Drop-off set to {a}.",askingClaude:"That paste is unusual. Asking Claude to read it…",noAddr:"I could not find any addresses in that paste. Check that each car has a street, city and state.",
  needPickup:"Add at least one pickup first.",finding:"Finding the addresses on the map…",done:"Done. {n} pickups put in the shortest order by distance.",
@@ -290,8 +290,8 @@ pt:{title:"HaulPath",sub:"Coletas na melhor ordem, com milhas, diesel e pagament
  tapPlan:"Toque em Montar melhor ordem para colocar as coletas na ordem mais curta.",addFirst:"Adicione coletas primeiro.",mi:"mi",miTotal:"mi no total",
  overCap:"Atenção: esta viagem tem mais carros do que cabem na carreta ({cap}). Você teria que entregar alguns antes das últimas coletas.",
  planFirst:"Monte a melhor ordem para ver milhas, diesel e lucro. Pagamento até agora: {pay} por {cars} carros.",
- profit:"Seu lucro depois de diesel, motorista e custos",driverPct:"Pagamento do motorista (% da carga)",driverKpi:"Motorista ({p}%)",driverRow:"Motorista: {p}% de {v}",driverHelp:"O pagamento do motorista é uma % da carga inteira. Coloque 0 se você mesmo dirige.",payFor:"Pagamento de {cars} carros",milesGps:"Milhas (do GPS)",milesEst:"Milhas (estimativa)",payMile:"Pagamento por milha",profitCar:"Lucro por carro",
- dieselRow:"Diesel: {gal} gal a {p}",otherRow:"Outros custos: {mi} mi a {p}",totalCost:"Custo total",costMile:"Custo por milha",
+ profit:"Seu lucro depois de diesel, motorista e custos",driverPct:"Pagamento do motorista (% da carga)",driverKpi:"Motorista ({p}%)",driverRow:"Motorista: {p}% de {v}",loadTotal:"Carga inteira",afterDriver:"Sobra depois do motorista",profitShort:"Seu lucro",driverHelp:"O pagamento do motorista é uma % da carga inteira. Coloque 0 se você mesmo dirige.",payFor:"Pagamento de {cars} carros",milesGps:"Milhas (do GPS)",milesEst:"Milhas (estimativa)",payMile:"Pagamento por milha",profitCar:"Lucro por carro",
+ dieselRow:"Diesel: {gal} gal a {p}",otherRow:"Outros custos: {mi} mi a {p}",totalCost:"Custo total",costMile:"Custo do caminhão por milha (diesel + outros)",
  savedDevice:"Salvo neste celular.",findingN:"Procurando endereços no mapa ({i} de {n})…",savedAcct:"Salvo na sua conta.",saveFail:"Não deu para salvar na sua conta. Por enquanto está guardado neste aparelho.",slow:"Sua conta está demorando. Usando a cópia deste aparelho.",
  pasteEmpty:"Cole pelo menos um endereço primeiro.",readCars:"Li {n} carros do que você colou.",readDrop:"Destino final: {a}.",askingClaude:"Esse formato é diferente. Pedindo para o Claude ler…",noAddr:"Não encontrei endereços no que você colou. Confira se cada carro tem rua, cidade e estado.",
  needPickup:"Adicione pelo menos uma coleta primeiro.",finding:"Procurando os endereços no mapa…",done:"Pronto. {n} coletas na ordem mais curta pela distância.",
@@ -546,8 +546,8 @@ function trip(){
   if(r){var c=state.start;r.forEach(function(s){est+=miles(c,s);c=s});if(hasPt(state.end))est+=miles(c,state.end);}
   var real=num(state.realMiles,NaN);var mi=isFinite(real)&&real>0?real:est;
   var st=state.settings;var cars=0,rev=0;state.stops.forEach(function(s){var n=num(s.cars,1);cars+=n;rev+=n*payOf(s)});
-  var gal=mi/num(st.mpg,6);var fuel=gal*num(st.diesel,0);var other=mi*num(st.other,0);var pct=Math.max(0,Math.min(100,num(st.driverPct,0)));var driver=rev*pct/100;var cost=fuel+other+driver;var profit=rev-cost;
-  return {planned:!!r,est:est,mi:mi,usingReal:isFinite(real)&&real>0,cars:cars,rev:rev,gal:gal,fuel:fuel,other:other,driver:driver,pct:pct,cost:cost,profit:profit};
+  var gal=mi/num(st.mpg,6);var fuel=gal*num(st.diesel,0);var other=mi*num(st.other,0);var pct=Math.max(0,Math.min(100,num(st.driverPct,0)));var driver=rev*pct/100;var truck=fuel+other;var cost=truck+driver;var profit=rev-cost;
+  return {planned:!!r,est:est,mi:mi,usingReal:isFinite(real)&&real>0,cars:cars,rev:rev,gal:gal,fuel:fuel,other:other,driver:driver,pct:pct,truck:truck,cost:cost,profit:profit};
 }
 function renderMoney(){
   var tr=trip();var m=$("money");m.textContent="";
@@ -559,12 +559,15 @@ function renderMoney(){
   kpi(tr.usingReal?t("milesGps"):t("milesEst"),Math.round(tr.mi).toLocaleString("en-US"));
   kpi(t("payMile"),tr.mi?money2(tr.rev/tr.mi):"–");
   kpi(t("profitCar"),tr.cars?money(tr.profit/tr.cars):"–",tr.profit>=0?"good":"bad");
-  kpi(t("totalCost"),money(tr.cost));
+  kpi(t("afterDriver"),money(tr.rev-tr.driver));
   var tb=$("costTable");tb.textContent="";
-  [[t("dieselRow",{gal:tr.gal.toFixed(0),p:money2(num(state.settings.diesel,0))}),money(tr.fuel)],
-   [t("otherRow",{mi:Math.round(tr.mi),p:money2(num(state.settings.other,0))}),money(tr.other)],
-   [t("driverRow",{p:tr.pct,v:money(tr.rev)}),money(tr.driver)],
-   [t("totalCost"),money(tr.cost)],[t("costMile"),tr.mi?money2(tr.cost/tr.mi):"–"]].forEach(function(r){tb.appendChild(h("tr",null,[h("td",{text:r[0]}),h("td",{text:r[1]})]))});
+  [[t("loadTotal"),money(tr.rev),1],
+   ["− "+t("driverRow",{p:tr.pct,v:money(tr.rev)}),money(tr.driver)],
+   [t("afterDriver"),money(tr.rev-tr.driver),1],
+   ["− "+t("dieselRow",{gal:tr.gal.toFixed(0),p:money2(num(state.settings.diesel,0))}),money(tr.fuel)],
+   ["− "+t("otherRow",{mi:Math.round(tr.mi),p:money2(num(state.settings.other,0))}),money(tr.other)],
+   [t("profitShort"),money(tr.profit),1],
+   [t("costMile"),tr.mi?money2(tr.truck/tr.mi):"–"]].forEach(function(r){tb.appendChild(h("tr",r[2]?{style:"font-weight:600"}:null,[h("td",{text:r[0]}),h("td",{text:r[1]})]))});
 }
 function renderSettings(){
   var st=state.settings,tch=state.touched||{};
