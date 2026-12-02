@@ -181,7 +181,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.8 · 2026-12-02</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.9 · 2026-12-02</span></div></div>
     <div class="topbtns"><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -951,6 +951,7 @@ $("realMiles").addEventListener("input",function(e){var v=e.target.value;state.r
 Object.keys(GUESS_KEYS).forEach(function(k){$(GUESS_KEYS[k]).addEventListener("input",function(e){
   var v=num(e.target.value,null);if(v==null)return;state.settings[k]=v;state.touched=state.touched||{};state.touched[k]=true;save();renderSettings();renderPickups();renderItin();renderMoney()})});
 /* ---------- trailer type (mode) ---------- */
+var MODES_ON=false; /* trailer chooser on hold (Ghost 2026-12-02): hidden, app stays car hauler */
 var MODES=[["car","#ff5a1f"],["flat","#2fd46a"],["van","#ffc400"]];
 var MODE_KEY=location.pathname.indexOf("/beta/")>=0?"haulModeBeta":"haulMode";
 function getMode(){var m=null;try{m=localStorage.getItem(MODE_KEY)}catch(e){}if(!m&&state.settings)m=state.settings.mode;return (m==="car"||m==="flat"||m==="van")?m:null}
@@ -958,7 +959,7 @@ function setMode(m){try{localStorage.setItem(MODE_KEY,m)}catch(e){}state.setting
   var mt=document.querySelector('meta[name="theme-color"]');$("modeModal").hidden=true}
 function modeButtons(box){box.textContent="";var cur=getMode();MODES.forEach(function(x){var b=h("button",{type:"button",cls:"modebtn","aria-pressed":cur===x[0]?"true":"false"},[h("i",{style:"background:"+x[1]}),t("mode_"+x[0])]);
   b.onclick=function(){setMode(x[0])};box.appendChild(b)})}
-function applyMode(){var m=getMode()||"car";document.documentElement.setAttribute("data-mode",m);modeButtons($("modeChoicesCfg"));modeButtons($("modeChoices"))}
+function applyMode(){var m=MODES_ON?(getMode()||"car"):"car";var cs=$("modeCfgH");if(cs)cs.closest("section").setAttribute("data-off",MODES_ON?"0":"1");document.documentElement.setAttribute("data-mode",m);modeButtons($("modeChoicesCfg"));modeButtons($("modeChoices"))}
 /* ---------- missing info pop-up ---------- */
 function missingCars(){return state.stops.filter(function(s){return !payOf(s)||noZip(s)})}
 function openMiss(){var list=missingCars();if(!list.length||state.example)return;var box=$("missList");box.textContent="";
@@ -1122,7 +1123,7 @@ function drawOver(){
 })();
 window.__parsePaste=parsePaste;
 load();
-if(!getMode())$("modeModal").hidden=false;
+if(MODES_ON&&!getMode())$("modeModal").hidden=false;
 (function(){var h=location.hash.slice(1);showPage(PAGES.indexOf(h)>=0?h:(state.stops.length&&!state.example?"route":"pickups"),true)})();
 })();
 </script>
