@@ -100,6 +100,12 @@ label.switch{flex-direction:row;align-items:flex-start;gap:12px;cursor:pointer;p
 .mini[aria-pressed="true"] i{background:var(--accent)}
 .mini[aria-pressed="true"] i::after{transform:translateX(9px);background:var(--accent-fg)}
 .tripline{font-size:.85rem;margin-top:-4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2.alignend{align-items:end}
+.grid2 label.switch{padding:2px 0}
+.grid2 .switch small{display:none}
+.grid2 > label > input{min-width:0}
+.qbtn{flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--accent);background:transparent;color:var(--accent);font-weight:800;font-size:15px;line-height:1;display:inline-grid;place-items:center}
 .dupwarn{border:2px solid var(--sign);margin:8px 0}
 .note{background:var(--warn-bg);color:var(--warn-fg);border-radius:8px;padding:10px 12px;font-size:.92rem}
 .muted{color:var(--muted)}
@@ -206,7 +212,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.013 · 2026-12-02</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.014 · 2026-12-02</span></div></div>
     <div class="topbtns"><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -218,7 +224,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
   <section aria-labelledby="planH" data-page="route">
     <div class="h2row"><h2 id="planH" data-t="bestOrder">Best order</h2><div class="minis">
       <button type="button" class="mini" id="miniGps" aria-pressed="false"><i></i><span data-t="miniGps">GPS start</span></button>
-      <button type="button" class="mini" id="miniRound" aria-pressed="false"><i></i><span data-t="miniRound">Round trip</span></button></div></div>
+      <button type="button" class="mini" id="miniRound" aria-pressed="false"><i></i><span data-t="miniRound">Round trip</span></button><button type="button" class="qbtn" data-info="tripInfo" aria-label="?">?</button></div></div>
     <div class="tripline muted" id="tripLine"></div>
     <div class="actions">
       <button class="primary" id="planBtn" type="button" data-t="plan">Plan best order</button>
@@ -297,34 +303,36 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
   </section>
 
 
+
+  <section aria-labelledby="tripH" data-page="config" class="tripbox">
+    <div class="h2row"><h2 id="tripH" data-t="trip">Trip</h2><button type="button" class="qbtn" data-info="tripInfo" aria-label="?">?</button></div>
+    <div class="grid2">
+      <label class="switch"><input type="checkbox" id="optGps"><span class="knob" aria-hidden="true"></span><span><b data-t="optGps">Start from my GPS</b><small data-t="optGpsHelp"></small></span></label>
+      <label class="switch"><input type="checkbox" id="optRound"><span class="knob" aria-hidden="true"></span><span><b data-t="optRound">Come back to the start</b><small data-t="optRoundHelp"></small></span></label>
+    </div>
+    <div class="grid2">
+      <label><span data-t="startLabel">Start (yard or where you are)</span><input id="startAddr" autocomplete="street-address"></label>
+      <label><span data-t="endLabel">Final drop-off (for cars with no delivery address)</span><input id="endAddr"></label>
+    </div>
+    <div class="grid2"><button type="button" id="gpsBtn" class="gpsbtn" aria-label="GPS">📍 GPS</button><button type="button" class="primary" id="tripApply" data-t="tripApply">Apply and plan route</button></div>
+    <div class="status" id="gpsStatus" role="status"></div>
+  </section>
   <section aria-labelledby="moneyH" data-page="config">
     <h2 id="moneyH" data-t="worth">Is this trip worth it?</h2>
     <div class="money" id="money"></div>
-    <label><span data-t="realMiles">Real miles from your GPS (optional)</span><input id="realMiles" type="number" min="0" step="1" inputmode="decimal"></label>
     <table id="costTable"></table>
-    <div class="actions"><button class="primary" type="button" id="reportBtn" data-t="report">Trip report (PDF)</button></div>
+    <div class="grid2 alignend">
+      <label><span data-t="realMiles">Real miles from your GPS (optional)</span><input id="realMiles" type="number" min="0" step="1" inputmode="decimal"></label>
+      <button class="primary" type="button" id="reportBtn" data-t="report">Trip report (PDF)</button>
+    </div>
     <div class="status" id="reportStatus" role="status"></div>
-  </section>
-
-  <section aria-labelledby="optH" data-page="config">
-    <h2 id="optH" data-t="optTitle">Trip options</h2>
-    <label class="switch"><input type="checkbox" id="optGps"><span class="knob" aria-hidden="true"></span><span><b data-t="optGps">Start from my GPS</b><small data-t="optGpsHelp"></small></span></label>
-    <label class="switch"><input type="checkbox" id="optRound"><span class="knob" aria-hidden="true"></span><span><b data-t="optRound">Come back to the start</b><small data-t="optRoundHelp"></small></span></label>
-  </section>
-  <section aria-labelledby="tripH" data-page="config" class="tripbox">
-    <h2 id="tripH" data-t="trip">Trip</h2>
-    <label><span data-t="startLabel">Start (yard or where you are)</span>
-      <span class="inrow"><input id="startAddr" autocomplete="street-address"><button type="button" id="gpsBtn" class="gpsbtn" aria-label="GPS">📍 GPS</button></span></label>
-    <div class="status" id="gpsStatus" role="status"></div>
-    <label><span data-t="endLabel">Final drop-off (for cars with no delivery address)</span><input id="endAddr"></label>
-    <button type="button" class="primary" id="tripApply" data-t="tripApply">Apply and plan route</button>
   </section>
   <section aria-labelledby="modeCfgH" data-page="config">
     <h2 id="modeCfgH" data-t="modeCfg">Trailer type</h2>
     <div class="modes" id="modeChoicesCfg"></div>
   </section>
   <section aria-labelledby="truckH" data-page="config">
-    <h2 id="truckH" data-t="truck">Truck and costs</h2>
+    <div class="h2row"><h2 id="truckH" data-t="truck">Truck and costs</h2><button type="button" class="qbtn" data-info="truckInfo" aria-label="?">?</button></div>
     <p class="muted" style="margin:0"><span data-t="guessHelp1">Fields marked</span> <span class="chip guess" data-t="guess">guess</span> <span data-t="guessHelp2">are my starting numbers. Change them to yours.</span></p>
     <div class="row" hidden>
       <label><span data-t="hFt">Height (feet)</span><input id="sHft" type="number" min="0" step="1" inputmode="numeric"></label>
@@ -340,14 +348,13 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     </div>
     <div class="row">
       <label><span data-t="other">Other costs ($ per mile)</span><input id="sOther" type="number" min="0" step="0.01" inputmode="decimal"></label>
-      <label><span data-t="cap">Trailer holds (cars)</span><input id="sCap" type="number" min="1" step="1" inputmode="numeric"></label>
-    </div>
-    <div class="row">
-      <label hidden><span data-t="payDef">Usual pay per car ($)</span><input id="sPayDef" type="number" min="0" step="5" inputmode="decimal"></label>
       <label><span data-t="driverPct">Driver pay (% of the load)</span><input id="sDriver" type="number" min="0" max="100" step="1" inputmode="decimal"></label>
     </div>
-    <p class="muted" style="margin:0;font-size:.88rem" data-t="driverHelp"></p>
-    <p class="muted" style="margin:0;font-size:.88rem" data-t="otherHelp">Other costs means tires, maintenance, insurance, tolls and similar, spread per mile. Distances are straight-line miles times 1.2 to estimate road miles.</p>
+    <div class="row">
+      <label><span data-t="cap">Trailer holds (cars)</span><input id="sCap" type="number" min="1" step="1" inputmode="numeric"></label>
+      <label hidden><span data-t="payDef">Usual pay per car ($)</span><input id="sPayDef" type="number" min="0" step="5" inputmode="decimal"></label>
+      <label aria-hidden="true" style="visibility:hidden"><span>&nbsp;</span><input tabindex="-1"></label>
+    </div>
     <div class="status" id="saveStatus" role="status"></div>
   </section>
   <section aria-labelledby="supH" data-page="config" id="supportSec" hidden>
@@ -377,6 +384,13 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <p class="muted" style="margin:0" data-t="missText">Add the $ and a full address with ZIP code now, or do it later.</p>
     <div id="missList" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="actions"><button class="primary" type="button" id="missSave" data-t="missSave">Save</button><button type="button" id="missLater" data-t="missLater">Later</button></div>
+  </div>
+</div>
+<div class="modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoH">
+  <div class="modalbox helpbox">
+    <h2 id="infoH"></h2>
+    <div id="infoBody" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="actions"><button class="primary" type="button" id="infoClose" data-t="helpGot">Got it</button></div>
   </div>
 </div>
 <div class="modal" id="allDone" hidden role="dialog" aria-modal="true" aria-labelledby="allDoneH">
@@ -456,6 +470,7 @@ var COLORS=["#d1495b","#2e6fdb","#e07b00","#2f9e44","#8e44ad","#0f8b8d","#c2255c
 function colorOf(s){var i=typeof s.color==="number"?s.color:state.stops.indexOf(s);return COLORS[((i%COLORS.length)+COLORS.length)%COLORS.length]}
 function cityOf(a){var p=String(a||"").split(",").map(function(x){return x.trim()}).filter(Boolean);return p.length>=3?p[p.length-2]:p[0]||""}
 var selId=null;
+var INFO={"en": {"tripInfoT": "Trip options", "tripInfoB": ["<b>GPS start</b>: every time you plan, the route starts where you are right now. Off: it starts at the address you typed, or at the first pickup.", "<b>Round trip</b>: the route comes back to where it started, like back to your yard. Off: it ends at the last delivery or the drop-off you typed.", "Change the typed start and drop-off in Config > Trip."], "truckInfoT": "Truck and costs", "truckInfoB": ["Fields marked GUESS are my starting numbers. Change them to yours.", "<b>Driver pay</b> is a % of the full load. Put 0 if you drive yourself.", "<b>Other costs</b> are tires, maintenance, insurance, tolls and similar, spread per mile.", "Miles are straight lines between stops times 1.2 to estimate road miles. Put the real GPS miles in Money for exact numbers."]}, "pt": {"tripInfoT": "Opções da viagem", "tripInfoB": ["<b>Sair do GPS</b>: toda vez que montar a rota, ela começa onde você está agora. Desligado: começa no endereço que você escreveu, ou na primeira coleta.", "<b>Ida e volta</b>: a rota volta para onde começou, como para o seu pátio. Desligado: termina na última entrega ou no destino que você escreveu.", "Mude a saída e o destino escritos em Config > Viagem."], "truckInfoT": "Caminhão e custos", "truckInfoB": ["Os campos marcados ESTIMATIVA são meus números para começar. Troque pelos seus.", "<b>Pagamento do motorista</b> é um % da carga completa. Coloque 0 se você mesmo dirige.", "<b>Outros custos</b> são pneus, manutenção, seguro, pedágios e parecidos, divididos por milha.", "As milhas são em linha reta entre as paradas vezes 1.2 para estimar milhas de estrada. Coloque as milhas reais do GPS no Dinheiro para números exatos."]}, "es": {"tripInfoT": "Opciones del viaje", "tripInfoB": ["<b>Salir del GPS</b>: cada vez que armes la ruta, empieza donde estás ahora. Apagado: empieza en la dirección que escribiste, o en la primera recogida.", "<b>Ida y vuelta</b>: la ruta regresa a donde empezó, como a tu patio. Apagado: termina en la última entrega o en el destino que escribiste.", "Cambia la salida y el destino escritos en Config > Viaje."], "truckInfoT": "Camión y costos", "truckInfoB": ["Los campos marcados ESTIMADO son mis números para empezar. Cámbialos por los tuyos.", "<b>El pago del chofer</b> es un % de la carga completa. Pon 0 si manejas tú.", "<b>Otros costos</b> son llantas, mantenimiento, seguro, peajes y similares, repartidos por milla.", "Las millas son en línea recta entre paradas por 1.2 para estimar millas de carretera. Pon las millas reales del GPS en Dinero para números exactos."]}};
 var HELP={"en": "<div class=\"fmt\"><div class=\"fmthead\">Write each car like this</div><div class=\"fmtrow\"><span class=\"fmtn\">1</span><div><b>Car name + $ value</b><code>PEGAR ALTIMA PRETO IAA $600</code></div></div><div class=\"fmtrow\"><span class=\"fmtn\">2</span><div><b>Address with ZIP code</b><code>4226 E Main St, Grand Prairie, TX 75050</code></div></div><p>Always put the <b>$</b> on the car line, or the money comes out wrong. Always end the address with the <b>ZIP code</b>, or the map can miss it. The car name is the title: for 2 or more of the same car, add the color, year or last 4 of the VIN. The app marks a car in red when the $ or ZIP is missing.</p></div><ol><li><b>Pickups</b>: paste your loads, one block per car. First line: <code>PEGAR SONATA IAA $600</code>, next line the address. Tap <i>Build my route</i>.</li><li><b>Deliveries</b>: paste where each car goes, using the same car name: <code>ENTREGAR SONATA ZELLE</code>, then the address. Tap <i>Match deliveries</i>. Pickup and delivery get the same color.</li><li><b>Route</b>: set your start (or tap <i>Use my current location</i>) and tap <i>Plan best order</i>. Open the route in Trucker Path for a truck-safe route, or in Google Maps (long routes come in parts, open part 1 first). Tap <i>Mark done</i> at each stop.</li><li><b>Config</b>: put your driver %, miles per gallon, diesel price and other costs. You see the profit of the trip. When the trip is over, tap <i>Trip report (PDF)</i>.</li></ol><ul class=\"tips\"><li>Two cars with the same name? Add a word to tell them apart (ALTIMA PRETO, ALTIMA BRANCO) and use the same words in ENTREGAR. The app warns you in yellow.</li><li>Payment words: CASH, CHECK, ZELLE. INOP marks a car that does not run.</li><li>Your trip saves by itself.</li><li>Map lines are straight, not the real roads. Bridges are not checked yet, so keep using your truck GPS to drive.</li><li>Tip: in Safari tap Share, then Add to Home Screen, to open it like an app.</li></ul>", "pt": "<div class=\"fmt\"><div class=\"fmthead\">Escreva cada carro assim</div><div class=\"fmtrow\"><span class=\"fmtn\">1</span><div><b>Nome do carro + valor em $</b><code>PEGAR ALTIMA PRETO IAA $600</code></div></div><div class=\"fmtrow\"><span class=\"fmtn\">2</span><div><b>Endereço com ZIP code</b><code>4226 E Main St, Grand Prairie, TX 75050</code></div></div><p>Sempre coloque o <b>$</b> na linha do carro, senão o dinheiro sai errado. Sempre termine o endereço com o <b>ZIP code</b>, senão o mapa pode não achar. O nome do carro é o título: para 2 ou mais do mesmo carro, coloque a cor, o ano ou os 4 últimos do VIN. O app marca em vermelho o carro sem $ ou sem ZIP.</p></div><ol><li><b>Coletas</b>: cole suas cargas, um bloco por carro. Primeira linha: <code>PEGAR SONATA IAA $600</code>, na próxima linha o endereço. Toque em <i>Montar minha rota</i>.</li><li><b>Entregas</b>: cole para onde vai cada carro, com o mesmo nome do carro: <code>ENTREGAR SONATA ZELLE</code>, depois o endereço. Toque em <i>Juntar entregas</i>. Coleta e entrega ficam da mesma cor.</li><li><b>Rota</b>: coloque a saída (ou toque em <i>Usar minha localização atual</i>) e toque em <i>Montar melhor ordem</i>. Abra a rota no Trucker Path para uma rota segura de caminhão, ou no Google Maps (rotas longas vêm em partes, abra a parte 1 primeiro). Toque em <i>Marcar feito</i> em cada parada.</li><li><b>Config</b>: coloque o % do motorista, milhas por galão, preço do diesel e outros custos. Você vê o lucro da viagem. No fim da viagem, toque em <i>Relatório da viagem (PDF)</i>.</li></ol><ul class=\"tips\"><li>Dois carros com o mesmo nome? Coloque uma palavra para separar (ALTIMA PRETO, ALTIMA BRANCO) e use as mesmas palavras no ENTREGAR. O app avisa em amarelo.</li><li>Palavras de pagamento: CASH ou DINHEIRO, CHEQUE, ZELLE. INOP ou NÃO FUNCIONA marca carro que não liga.</li><li>Sua viagem salva sozinha.</li><li>As linhas do mapa são retas, não as ruas de verdade. Pontes ainda não são checadas, continue usando seu GPS de caminhão para dirigir.</li><li>Dica: no Safari toque em Compartilhar, depois Adicionar à Tela de Início, para abrir como app.</li></ul>", "es": "<div class=\"fmt\"><div class=\"fmthead\">Escribe cada carro así</div><div class=\"fmtrow\"><span class=\"fmtn\">1</span><div><b>Nombre del carro + valor en $</b><code>RECOGER ALTIMA NEGRO IAA $600</code></div></div><div class=\"fmtrow\"><span class=\"fmtn\">2</span><div><b>Dirección con código postal (ZIP)</b><code>4226 E Main St, Grand Prairie, TX 75050</code></div></div><p>Siempre pon el <b>$</b> en la línea del carro, o el dinero sale mal. Siempre termina la dirección con el <b>código postal (ZIP)</b>, o el mapa puede no encontrarla. El nombre del carro es el título: para 2 o más del mismo carro, agrega el color, el año o los últimos 4 del VIN. La app marca en rojo el carro sin $ o sin ZIP.</p></div><ol><li><b>Recogidas</b>: pega tus cargas, un bloque por carro. Primera línea: <code>RECOGER SONATA IAA $600</code>, en la siguiente línea la dirección. Toca <i>Armar mi ruta</i>.</li><li><b>Entregas</b>: pega a dónde va cada carro, con el mismo nombre del carro: <code>ENTREGAR SONATA ZELLE</code>, y luego la dirección. Toca <i>Juntar entregas</i>. La recogida y la entrega quedan del mismo color.</li><li><b>Ruta</b>: pon la salida (o toca <i>Usar mi ubicación actual</i>) y toca <i>Armar mejor orden</i>. Abre la ruta en Trucker Path para una ruta segura para camión, o en Google Maps (las rutas largas vienen en partes, abre la parte 1 primero). Toca <i>Marcar hecho</i> en cada parada.</li><li><b>Config</b>: pon el % del chofer, millas por galón, precio del diésel y otros costos. Ves la ganancia del viaje. Al terminar el viaje, toca <i>Reporte del viaje (PDF)</i>.</li></ol><ul class=\"tips\"><li>¿Dos carros con el mismo nombre? Agrega una palabra para diferenciarlos (ALTIMA NEGRO, ALTIMA BLANCO) y usa las mismas palabras en ENTREGAR. La app te avisa en amarillo.</li><li>Palabras de pago: CASH o EFECTIVO, CHEQUE, ZELLE. INOP o NO FUNCIONA marca un carro que no prende.</li><li>Tu viaje se guarda solo.</li><li>Las líneas del mapa son rectas, no las calles reales. Los puentes todavía no se revisan, sigue usando tu GPS de camión para manejar.</li><li>Consejo: en Safari toca Compartir y luego Agregar a pantalla de inicio, para abrirla como app.</li></ul>"};
 function lang(){var L=state.lang;if(L==="pt"||L==="en"||L==="es")return L;var n=(navigator.language||"").toLowerCase();return n.indexOf("pt")===0?"pt":(n.indexOf("es")===0?"es":"en")}
 function t(k,v){var s=(T[lang()]||T.en)[k]||T.en[k]||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
@@ -1099,6 +1114,9 @@ function doPlan(btn){
   .finally(function(){btn.disabled=false;save();render()});
 }
 $("optGps").onchange=function(){state.settings.gpsStart=this.checked;save();render()};
+document.addEventListener("click",function(e){var q=e.target.closest(".qbtn");if(!q)return;var L=INFO[lang()]||INFO.en,k=q.getAttribute("data-info");
+  $("infoH").textContent=L[k+"T"];$("infoBody").innerHTML=L[k+"B"].map(function(x){return "<p style=\"margin:0\">"+x+"</p>"}).join("");$("infoModal").hidden=false});
+$("infoClose").onclick=function(){$("infoModal").hidden=true};$("infoModal").onclick=function(e){if(e.target===this)this.hidden=true};
 $("miniGps").onclick=function(){state.settings.gpsStart=!state.settings.gpsStart;save();render()};
 $("miniRound").onclick=function(){state.settings.roundTrip=!state.settings.roundTrip;if(!state.settings.roundTrip&&state.end&&state.end.round)state.end={addr:""};state.order=null;save();render()};
 $("optRound").onchange=function(){state.settings.roundTrip=this.checked;if(!this.checked&&state.end&&state.end.round)state.end={addr:""};state.order=null;save();render()};
