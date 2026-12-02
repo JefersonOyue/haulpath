@@ -199,6 +199,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
   <section aria-labelledby="tripH">
     <h2 id="tripH" data-t="trip">Trip</h2>
     <label><span data-t="startLabel">Start (yard or where you are)</span><input id="startAddr" autocomplete="street-address"></label>
+    <div class="actions"><button type="button" id="gpsBtn" data-t="useGps">Use my current location</button></div>
+    <div class="status" id="gpsStatus" role="status"></div>
     <label><span data-t="endLabel">Deliver to (drop-off)</span><input id="endAddr"></label>
   </section>
 
@@ -250,7 +252,7 @@ en:{title:"HaulPath",sub:"Pickups in the best order, with the miles, diesel and 
  exampleNote:"This is an example trip so you can see how it works.",startOwn:"Start my own trip",pickups:"Pickups",
  pasteLabel:"Paste your loads",pasteHelp:"Paste them the way you write them: a line like \"PEGAR SONATA IAA\", then the address. One block per car. A line starting with ENTREGAR or DELIVER becomes the drop-off.",
  build:"Build my route",clearAll:"Clear all pickups",clearAllSure:"Tap again to clear",addOne:"Add or edit one car by hand",fVehicle:"Vehicle",fType:"Pickup type",fPlace:"Place name",fAddr:"Address",fPay:"Pay for this car ($)",fNotes:"Notes",
- addCar:"Add car",saveCar:"Save changes",cancel:"Cancel",trip:"Trip",startLabel:"Start (yard or where you are)",endLabel:"Deliver to (drop-off)",
+ addCar:"Add car",saveCar:"Save changes",cancel:"Cancel",trip:"Trip",useGps:"📍 Use my current location",gpsWorking:"Getting your location…",gpsOk:"Start set to where you are now.",gpsFail:"Couldn't get your location. On iPhone: Settings > Privacy & Security > Location Services > Safari Websites > While Using. Or type the address.",myLocation:"My location (GPS)",startLabel:"Start (yard or where you are)",endLabel:"Deliver to (drop-off)",
  startPh:"Empty: starts at the first pickup",endPh:"Empty: trip ends at the last pickup",
  bestOrder:"Route map",mapEmpty:"Your stops show here after you plan the route.",showNames:"Show car names on map",straight:"Lines are straight between stops, not the real roads.",osm:"Addresses found with OpenStreetMap.",manualChip:"your order",resetOrder:"Go back to best order",moveUp:"Move earlier",moveDown:"Move later",changeColor:"Change color",plan:"Plan best order",gmaps:"Open route in Google Maps",gmapsPart:"Google Maps: part {i} of {n} (stops {a} to {b})",gmapsHelp:"Google Maps on iPhone only takes a few stops per link, so long routes are split into parts. Open part 1 first.",bridgeChip:"Bridges not checked yet",
  bridgeText:"This version orders stops by distance only. It does not check low bridges or truck restrictions yet. Keep using your truck GPS for the actual driving.",
@@ -274,7 +276,7 @@ pt:{title:"HaulPath",sub:"Coletas na melhor ordem, com milhas, diesel e pagament
  exampleNote:"Esta é uma viagem de exemplo para você ver como funciona.",startOwn:"Começar minha viagem",pickups:"Coletas",
  pasteLabel:"Cole suas cargas",pasteHelp:"Cole do jeito que você escreve: uma linha como \"PEGAR SONATA IAA\" e depois o endereço. Um bloco por carro. Uma linha que começa com ENTREGAR vira o destino final.",
  build:"Montar minha rota",clearAll:"Apagar todas as coletas",clearAllSure:"Toque de novo para apagar",addOne:"Adicionar ou editar um carro à mão",fVehicle:"Veículo",fType:"Tipo de coleta",fPlace:"Nome do local",fAddr:"Endereço",fPay:"Pagamento deste carro ($)",fNotes:"Observações",
- addCar:"Adicionar carro",saveCar:"Salvar",cancel:"Cancelar",trip:"Viagem",startLabel:"Saída (pátio ou onde você está)",endLabel:"Entregar em (destino final)",
+ addCar:"Adicionar carro",saveCar:"Salvar",cancel:"Cancelar",trip:"Viagem",useGps:"📍 Usar minha localização atual",gpsWorking:"Pegando sua localização…",gpsOk:"Saída marcada onde você está agora.",gpsFail:"Não consegui pegar sua localização. No iPhone: Ajustes > Privacidade e Segurança > Serviços de Localização > Sites do Safari > Durante o Uso. Ou digite o endereço.",myLocation:"Minha localização (GPS)",startLabel:"Saída (pátio ou onde você está)",endLabel:"Entregar em (destino final)",
  startPh:"Vazio: começa na primeira coleta",endPh:"Vazio: termina na última coleta",
  bestOrder:"Mapa da rota",mapEmpty:"Suas paradas aparecem aqui depois de montar a rota.",showNames:"Mostrar nomes dos carros no mapa",straight:"As linhas são retas entre as paradas, não as estradas reais.",osm:"Endereços encontrados com OpenStreetMap.",manualChip:"sua ordem",resetOrder:"Voltar para a melhor ordem",moveUp:"Mover para antes",moveDown:"Mover para depois",changeColor:"Trocar cor",plan:"Montar melhor ordem",gmaps:"Abrir rota no Google Maps",gmapsPart:"Google Maps: parte {i} de {n} (paradas {a} a {b})",gmapsHelp:"O Google Maps no iPhone aceita poucas paradas por link, então rotas longas são divididas em partes. Abra a parte 1 primeiro.",bridgeChip:"Pontes ainda não verificadas",
  bridgeText:"Esta versão ordena as paradas só pela distância. Ainda não verifica pontes baixas nem restrições para caminhão. Continue usando o GPS de caminhão para dirigir.",
@@ -513,7 +515,7 @@ function renderItin(){
   var box=$("itin");box.textContent="";var r=orderedStops();var gm=$("gmaps");
   if(!r){gm.hidden=true;box.appendChild(h("p",{cls:"muted",text:state.stops.length?t("tapPlan"):t("addFirst")}));return}
   var ul=h("ol",{cls:"stops"});var prev=state.start,cum=0,carsOn=0,cap=num(state.settings.cap,9),over=false;
-  ul.appendChild(h("li",{cls:"stop"},[h("div",{cls:"num end",text:"S"}),h("div",{cls:"main"},[h("div",{cls:"name",text:t("start")}),h("div",{cls:"addr",text:state.start.addr})]),h("div")]));
+  ul.appendChild(h("li",{cls:"stop"},[h("div",{cls:"num end",text:"S"}),h("div",{cls:"main"},[h("div",{cls:"name",text:t("start")}),h("div",{cls:"addr",text:state.start.gps?(state.start.label||t("myLocation")):state.start.addr})]),h("div")]));
   function leg(a,b){if(navAddr(a)===navAddr(b))return;var d=miles(a,b);cum+=d;ul.appendChild(h("li",{cls:"leg"},[Math.round(d)+" "+t("mi")+"  ·  "+Math.round(cum)+" "+t("miTotal")+"  ·  ",h("a",{href:gDest(b),target:"_blank",rel:"noopener",text:"Google Maps"}),"  ·  ",h("a",{href:mapsLeg(a,b),target:"_blank",rel:"noopener",text:"Apple Maps"})]))}
   r.forEach(function(s,i){leg(prev,s);carsOn+=num(s.cars,1);if(carsOn>cap)over=true;
     var up=h("button",{type:"button","aria-label":t("moveUp"),title:t("moveUp"),text:"↑"});up.disabled=i===0;up.onclick=function(){moveStop(i,-1)};
@@ -531,7 +533,7 @@ function renderItin(){
   gm.textContent="";
   var parts=[];for(var i=0;i<seq.length-1;i+=4)parts.push(seq.slice(i,i+5));
   parts.forEach(function(part,pi){
-    var url="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(part[0].a)+"&destination="+encodeURIComponent(part[part.length-1].a);
+    var url="https://www.google.com/maps/dir/?api=1&travelmode=driving"+(pi===0&&state.start.gps?"":"&origin="+encodeURIComponent(part[0].a))+"&destination="+encodeURIComponent(part[part.length-1].a);
     var mid=part.slice(1,-1).map(function(x){return x.a});if(mid.length)url+="&waypoints="+encodeURIComponent(mid.join("|"));
     gm.appendChild(h("a",{cls:"btn"+(pi===0?" primary":""),href:url,target:"_blank",rel:"noopener",text:parts.length>1?t("gmapsPart",{i:pi+1,n:parts.length,a:part[0].l,b:part[part.length-1].l}):t("gmaps")}));
   });
@@ -585,7 +587,7 @@ function render(){
   state.settings=Object.assign({},DEFAULTS,state.settings||{});
   renderWords();
   $("exampleNote").hidden=!state.example;
-  if(document.activeElement!==$("startAddr"))$("startAddr").value=state.start.addr||"";
+  if(document.activeElement!==$("startAddr"))$("startAddr").value=state.start.gps?(state.start.label||t("myLocation")):(state.start.addr||"");
   if(document.activeElement!==$("endAddr"))$("endAddr").value=state.end.addr||"";
   if(document.activeElement!==$("realMiles"))$("realMiles").value=state.realMiles==null?"":state.realMiles;
   renderPickups();renderItin();renderMoney();renderSettings();
@@ -599,6 +601,17 @@ $("langEn").onclick=function(){state.lang="en";save();render()};
 $("langPt").onclick=function(){state.lang="pt";save();render()};
 function bindAddr(id,key){$(id).addEventListener("change",function(e){var v=e.target.value.trim();if(v!==state[key].addr){state[key]={addr:v};state.order=null;markReal();save();render()}})}
 bindAddr("startAddr","start");bindAddr("endAddr","end");
+$("gpsBtn").onclick=function(){
+  var st=$("gpsStatus"),btn=this;
+  if(!navigator.geolocation){st.textContent=t("gpsFail");return}
+  btn.disabled=true;st.textContent=t("gpsWorking");
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat=pos.coords.latitude,lon=pos.coords.longitude;
+    state.start={addr:lat.toFixed(5)+","+lon.toFixed(5),lat:lat,lon:lon,gps:true,label:t("myLocation")};
+    state.order=null;markReal();save();render();st.textContent=t("gpsOk");btn.disabled=false;
+    if(state.stops.length)$("planBtn").click();
+  },function(){st.textContent=t("gpsFail");btn.disabled=false},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+};
 $("realMiles").addEventListener("input",function(e){var v=e.target.value;state.realMiles=v===""?null:num(v,null);save();renderMoney()});
 Object.keys(GUESS_KEYS).forEach(function(k){$(GUESS_KEYS[k]).addEventListener("input",function(e){
   var v=num(e.target.value,null);if(v==null)return;state.settings[k]=v;state.touched=state.touched||{};state.touched[k]=true;save();renderSettings();renderItin();renderMoney()})});
