@@ -134,7 +134,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
       <p class="sub" data-t="sub">Pickups in the best order, with the miles, diesel and pay for the trip.</p>
       <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" id="langEn" aria-pressed="false">English</button><button type="button" id="langPt" aria-pressed="false">Português</button></div>
     </div>
-    <div class="clear" aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
+    <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
 
   <div class="note" id="exampleNote" hidden>
@@ -165,7 +165,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <div class="status" id="planStatus" role="status"></div>
     <div id="manualNote" class="actions" hidden><span class="chip guess" data-t="manualChip">your order</span><button type="button" class="small" id="resetOrder" data-t="resetOrder">Go back to best order</button></div>
     <div id="itin"></div>
-    <div class="note" id="bridgeNote">
+    <div class="note" id="bridgeNote" hidden>
       <span class="chip off" data-t="bridgeChip">Bridges not checked yet</span><br>
       <span data-t="bridgeText">This version orders stops by distance only. It does not check low bridges or truck restrictions yet. Keep using your truck GPS for the actual driving.</span>
     </div>
@@ -212,11 +212,11 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
   <section aria-labelledby="truckH">
     <h2 id="truckH" data-t="truck">Truck and costs</h2>
     <p class="muted" style="margin:0"><span data-t="guessHelp1">Fields marked</span> <span class="chip guess" data-t="guess">guess</span> <span data-t="guessHelp2">are my starting numbers. Change them to yours.</span></p>
-    <div class="row">
+    <div class="row" hidden>
       <label><span data-t="hFt">Height (feet)</span><input id="sHft" type="number" min="0" step="1" inputmode="numeric"></label>
       <label><span data-t="hIn">Height (inches)</span><input id="sHin" type="number" min="0" max="11" step="1" inputmode="numeric"></label>
     </div>
-    <div class="row">
+    <div class="row" hidden>
       <label><span data-t="weight">Weight loaded (lbs)</span><input id="sWeight" type="number" min="0" step="500" inputmode="numeric"></label>
       <label><span data-t="len">Length (feet)</span><input id="sLen" type="number" min="0" step="1" inputmode="numeric"></label>
     </div>
