@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1f5f46">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="HaulPath">
+<meta name="apple-mobile-web-app-title" content="Haul Planner">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -340,7 +340,8 @@ var TYPE_WORDS=[
   [/\b(CONCESSIONARIA|DEALER|DEALERSHIP|LOJA)\b/,"dealer"]];
 var SOURCE=/\b(IAA|IAAI|COPART|MANHEIM|ADESA|ACV)\b/;
 var INOP=/\b(INOP|INOPERAVEL|NAO FUNCIONA|NAO LIGA|NAO ANDA|NAO RODA|DOESN'?T RUN|DOES NOT RUN|NON[- ]?RUNNER)\b/;
-var MONEY=/\$\s?(\d{2,5}(?:[.,]\d{2})?)|(\d{2,5})\s?(?:DOLARES|DOLLARS|USD)\b/;
+var MONEY=/\$\s?(\d{2,5}(?:[.,]\d{2})?)|\b(\d{2,5})\s?(?:DOLARES|DOLLARS|USD|CASH|DINHEIRO|REAIS)\b|\b(?:CASH|DINHEIRO|PAGA|PAGAMENTO|PAY|VALOR)\s*:?\s*\$?\s?(\d{2,5})\b/;
+var CASH=/\b(CASH|DINHEIRO)\b/;
 var PHONE=/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
 function isAddress(line){
   var u=plain(line);
@@ -356,12 +357,13 @@ function readLabel(line){
   var raw=line.trim(),u=plain(raw),out={action:"pick",type:"",source:"",vehicle:"",inop:false,pay:null,notes:[]};
   var m;
   if(ACTION_DROP.test(u))out.action="drop";
-  m=u.match(MONEY);if(m){out.pay=parseFloat((m[1]||m[2]).replace(",","."));}
+  m=u.match(MONEY);if(m){out.pay=parseFloat((m[1]||m[2]||m[3]).replace(",","."));}
+  if(CASH.test(u))out.notes.push("Cash");
   if(INOP.test(u))out.inop=true;
   var ph=raw.match(PHONE);if(ph)out.notes.push(ph[0].trim());
   for(var i=0;i<TYPE_WORDS.length;i++){if(TYPE_WORDS[i][0].test(u)){out.type=TYPE_WORDS[i][1];break}}
   m=u.match(SOURCE);if(m)out.source=m[1]==="IAAI"?"IAA":(m[1]==="COPART"?"Copart":titleCase(m[1]).replace("Iaa","IAA"));
-  var v=u.replace(ACTION_PICK,"").replace(ACTION_DROP,"").replace(INOP,"").replace(MONEY,"").replace(PHONE,"");
+  var v=u.replace(ACTION_PICK,"").replace(ACTION_DROP,"").replace(INOP,"").replace(MONEY,"").replace(CASH,"").replace(PHONE,"");
   TYPE_WORDS.forEach(function(p){v=v.replace(new RegExp(p[0].source,"g"),"")});
   v=v.replace(/\b(UM|UMA|O|A|DO|DA|NA|NO|EM|DE|THE|AT|FROM)\b/g," ").replace(/[-–:,;|]+/g," ").replace(/\s+/g," ").trim();
   out.vehicle=v?titleCase(v):"";
@@ -380,6 +382,10 @@ function parsePaste(text){
   lines.forEach(function(rawLine){
     var line=rawLine.replace(/^\s*(\d+[.)]|[-*•])\s+/,"").trim();
     if(!line){cur=null;return}
+    if(isAddress(line)&&cur&&!label){                               // a second address line for the same car (e.g. city line again)
+      var cu=plain(cur.addr),lu=plain(line);if(cu.indexOf(lu)<0&&lu.indexOf(cu)<0)cur.notes.push(line);
+      if(lu.indexOf(cu)>=0&&lu.length>cu.length)cur.addr=line;return;
+    }
     if(isAddress(line)){
       var lab=label||readLabel(""),sp=splitPlace(line);
       var rec={vehicle:lab.vehicle,type:lab.type,place:sp.place||lab.source||"",addr:sp.addr,inop:lab.inop,pay:lab.pay,notes:lab.notes.slice()};
