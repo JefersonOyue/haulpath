@@ -268,7 +268,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine">v1.026 · 2026-12-02</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine">v1.027 · 2026-12-02</span></div></div>
     <div class="topbtns"><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -476,7 +476,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 var GC_CODE="haulpath";            /* GoatCounter code, e.g. "haulpath" -> haulpath.goatcounter.com */
 var SUPPORT={email:"",sms:"",whatsapp:""}; /* where Report a problem goes; whatsapp = digits with country code */
 
-var DEFAULTS={hFt:13,hIn:6,weight:80000,len:75,mpg:6,diesel:3.75,other:0.5,cap:9,payDefault:400,driverPct:25};
+function gpsOn(){return state.settings.gpsStart!==false&&!state.example}
+var DEFAULTS={gpsStart:true,hFt:13,hIn:6,weight:80000,len:75,mpg:6,diesel:3.75,other:0.5,cap:9,payDefault:400,driverPct:25};
 var GUESS_KEYS={hFt:"sHft",hIn:"sHin",weight:"sWeight",len:"sLen",mpg:"sMpg",diesel:"sDiesel",other:"sOther",cap:"sCap",payDefault:"sPayDef",driverPct:"sDriver"};
 var ROAD_FACTOR=1.2;
 
@@ -966,11 +967,11 @@ function render(){
   $("exampleNote").hidden=!state.example;
   if(document.activeElement!==$("startAddr"))$("startAddr").value=state.start.gps?(state.start.label||t("myLocation")):(state.start.addr||"");
   if(document.activeElement!==$("endAddr"))$("endAddr").value=state.settings.roundTrip||state.end.round?t("backToStart"):(state.end.addr||"");
-  $("endAddr").disabled=!!state.settings.roundTrip;$("startAddr").disabled=!!state.settings.gpsStart;
-  if(state.settings.gpsStart&&document.activeElement!==$("startAddr"))$("startAddr").value=t("myLocation");
-  $("optGps").checked=!!state.settings.gpsStart;$("optRound").checked=!!state.settings.roundTrip;
-  $("miniGps").setAttribute("aria-pressed",state.settings.gpsStart?"true":"false");$("miniRound").setAttribute("aria-pressed",state.settings.roundTrip?"true":"false");
-  var fromTxt=state.settings.gpsStart?t("myLocation"):(state.start.gps?(state.start.label||t("myLocation")):(state.start.addr||t("startPh"))),
+  $("endAddr").disabled=!!state.settings.roundTrip;$("startAddr").disabled=gpsOn();
+  if(gpsOn()&&document.activeElement!==$("startAddr"))$("startAddr").value=t("myLocation");
+  $("optGps").checked=gpsOn();$("optRound").checked=!!state.settings.roundTrip;
+  $("miniGps").setAttribute("aria-pressed",gpsOn()?"true":"false");$("miniRound").setAttribute("aria-pressed",state.settings.roundTrip?"true":"false");
+  var fromTxt=gpsOn()?t("myLocation"):(state.start.gps?(state.start.label||t("myLocation")):(state.start.addr||t("startPh"))),
       toTxt=state.settings.roundTrip?t("backToStart"):(state.end.addr||t("endPh"));
   $("tripLine").textContent=t("tripFrom",{a:fromTxt})+" · "+t("tripTo",{a:toTxt})+" ("+t("tripEdit")+")";
   if(document.activeElement!==$("realMiles"))$("realMiles").value=state.realMiles==null?"":state.realMiles;
@@ -1226,7 +1227,7 @@ $("delBtn").onclick=function(){
   if(dr.matched){$("delBox").value="";state.order=null;markReal();save();render();autoHideBoxes();showPage("route");$("planBtn").click();setTimeout(openMiss,50)}
 };
 $("planBtn").onclick=function(){var btn=this,st=$("planStatus");
-  if(state.settings.gpsStart&&navigator.geolocation&&state.stops.length){btn.disabled=true;st.textContent=t("gpsWorking");
+  if(gpsOn()&&navigator.geolocation&&state.stops.length){btn.disabled=true;st.textContent=t("gpsWorking");
     navigator.geolocation.getCurrentPosition(function(pos){var lat=pos.coords.latitude,lon=pos.coords.longitude;
       state.start={addr:lat.toFixed(5)+","+lon.toFixed(5),lat:lat,lon:lon,gps:true,label:t("myLocation")};btn.disabled=false;doPlan(btn)},
       function(){st.textContent=t("gpsFail");btn.disabled=false;doPlan(btn)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});return}
