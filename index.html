@@ -145,7 +145,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <h2 id="planH" data-t="bestOrder">Best order</h2>
     <div class="actions">
       <button class="primary" id="planBtn" type="button" data-t="plan">Plan best order</button>
-      <a class="btn" id="gmaps" href="#" target="_blank" rel="noopener" hidden data-t="gmaps">Open route in Google Maps</a>
+      
     </div>
     <div class="mapwrap" id="mapWrap">
       <svg id="map" role="img" aria-label="Route map"></svg>
@@ -161,6 +161,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
       <label class="check"><input type="checkbox" id="showNames" checked> <span data-t="showNames">Show car names on map</span></label>
       <span class="muted" style="font-size:.82rem"><span data-t="straight"></span> <span data-t="osm"></span></span><span hidden>Lines are straight between stops, not the real roads.</span>
     </div>
+    <div id="gmaps" hidden style="display:flex;flex-direction:column;gap:6px"></div>
     <div class="status" id="planStatus" role="status"></div>
     <div id="manualNote" class="actions" hidden><span class="chip guess" data-t="manualChip">your order</span><button type="button" class="small" id="resetOrder" data-t="resetOrder">Go back to best order</button></div>
     <div id="itin"></div>
@@ -251,7 +252,7 @@ en:{title:"HaulPath",sub:"Pickups in the best order, with the miles, diesel and 
  build:"Build my route",clearAll:"Clear all pickups",clearAllSure:"Tap again to clear",addOne:"Add or edit one car by hand",fVehicle:"Vehicle",fType:"Pickup type",fPlace:"Place name",fAddr:"Address",fPay:"Pay for this car ($)",fNotes:"Notes",
  addCar:"Add car",saveCar:"Save changes",cancel:"Cancel",trip:"Trip",startLabel:"Start (yard or where you are)",endLabel:"Deliver to (drop-off)",
  startPh:"Empty: starts at the first pickup",endPh:"Empty: trip ends at the last pickup",
- bestOrder:"Route map",mapEmpty:"Your stops show here after you plan the route.",showNames:"Show car names on map",straight:"Lines are straight between stops, not the real roads.",osm:"Addresses found with OpenStreetMap.",manualChip:"your order",resetOrder:"Go back to best order",moveUp:"Move earlier",moveDown:"Move later",changeColor:"Change color",plan:"Plan best order",gmaps:"Open route in Google Maps",bridgeChip:"Bridges not checked yet",
+ bestOrder:"Route map",mapEmpty:"Your stops show here after you plan the route.",showNames:"Show car names on map",straight:"Lines are straight between stops, not the real roads.",osm:"Addresses found with OpenStreetMap.",manualChip:"your order",resetOrder:"Go back to best order",moveUp:"Move earlier",moveDown:"Move later",changeColor:"Change color",plan:"Plan best order",gmaps:"Open route in Google Maps",gmapsPart:"Google Maps: part {i} of {n} (stops {a} to {b})",gmapsHelp:"Google Maps on iPhone only takes a few stops per link, so long routes are split into parts. Open part 1 first.",bridgeChip:"Bridges not checked yet",
  bridgeText:"This version orders stops by distance only. It does not check low bridges or truck restrictions yet. Keep using your truck GPS for the actual driving.",
  worth:"Is this trip worth it?",realMiles:"Real miles from your GPS (optional)",realPh:"Empty: uses the estimate",truck:"Truck and costs",guessHelp1:"Fields marked",guess:"guess",guessHelp2:"are my starting numbers. Change them to yours.",
  hFt:"Height (feet)",hIn:"Height (inches)",weight:"Weight loaded (lbs)",len:"Length (feet)",mpg:"Miles per gallon",diesel:"Diesel ($ per gallon)",other:"Other costs ($ per mile)",cap:"Trailer holds (cars)",payDef:"Usual pay per car ($)",
@@ -275,7 +276,7 @@ pt:{title:"HaulPath",sub:"Coletas na melhor ordem, com milhas, diesel e pagament
  build:"Montar minha rota",clearAll:"Apagar todas as coletas",clearAllSure:"Toque de novo para apagar",addOne:"Adicionar ou editar um carro à mão",fVehicle:"Veículo",fType:"Tipo de coleta",fPlace:"Nome do local",fAddr:"Endereço",fPay:"Pagamento deste carro ($)",fNotes:"Observações",
  addCar:"Adicionar carro",saveCar:"Salvar",cancel:"Cancelar",trip:"Viagem",startLabel:"Saída (pátio ou onde você está)",endLabel:"Entregar em (destino final)",
  startPh:"Vazio: começa na primeira coleta",endPh:"Vazio: termina na última coleta",
- bestOrder:"Mapa da rota",mapEmpty:"Suas paradas aparecem aqui depois de montar a rota.",showNames:"Mostrar nomes dos carros no mapa",straight:"As linhas são retas entre as paradas, não as estradas reais.",osm:"Endereços encontrados com OpenStreetMap.",manualChip:"sua ordem",resetOrder:"Voltar para a melhor ordem",moveUp:"Mover para antes",moveDown:"Mover para depois",changeColor:"Trocar cor",plan:"Montar melhor ordem",gmaps:"Abrir rota no Google Maps",bridgeChip:"Pontes ainda não verificadas",
+ bestOrder:"Mapa da rota",mapEmpty:"Suas paradas aparecem aqui depois de montar a rota.",showNames:"Mostrar nomes dos carros no mapa",straight:"As linhas são retas entre as paradas, não as estradas reais.",osm:"Endereços encontrados com OpenStreetMap.",manualChip:"sua ordem",resetOrder:"Voltar para a melhor ordem",moveUp:"Mover para antes",moveDown:"Mover para depois",changeColor:"Trocar cor",plan:"Montar melhor ordem",gmaps:"Abrir rota no Google Maps",gmapsPart:"Google Maps: parte {i} de {n} (paradas {a} a {b})",gmapsHelp:"O Google Maps no iPhone aceita poucas paradas por link, então rotas longas são divididas em partes. Abra a parte 1 primeiro.",bridgeChip:"Pontes ainda não verificadas",
  bridgeText:"Esta versão ordena as paradas só pela distância. Ainda não verifica pontes baixas nem restrições para caminhão. Continue usando o GPS de caminhão para dirigir.",
  worth:"Essa viagem vale a pena?",realMiles:"Milhas reais do seu GPS (opcional)",realPh:"Vazio: usa a estimativa",truck:"Caminhão e custos",guessHelp1:"Campos marcados com",guess:"chute",guessHelp2:"são números iniciais meus. Troque pelos seus.",
  hFt:"Altura (pés)",hIn:"Altura (polegadas)",weight:"Peso carregado (lbs)",len:"Comprimento (pés)",mpg:"Milhas por galão",diesel:"Diesel ($ por galão)",other:"Outros custos ($ por milha)",cap:"Cabem na carreta (carros)",payDef:"Pagamento comum por carro ($)",
@@ -506,13 +507,14 @@ function renderPickups(){
   });
 }
 function navAddr(p){return p.addr}
+function gDest(b){return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(navAddr(b))}
 function mapsLeg(a,b){return "https://maps.apple.com/?saddr="+encodeURIComponent(navAddr(a))+"&daddr="+encodeURIComponent(navAddr(b))+"&dirflg=d"}
 function renderItin(){
   var box=$("itin");box.textContent="";var r=orderedStops();var gm=$("gmaps");
   if(!r){gm.hidden=true;box.appendChild(h("p",{cls:"muted",text:state.stops.length?t("tapPlan"):t("addFirst")}));return}
   var ul=h("ol",{cls:"stops"});var prev=state.start,cum=0,carsOn=0,cap=num(state.settings.cap,9),over=false;
   ul.appendChild(h("li",{cls:"stop"},[h("div",{cls:"num end",text:"S"}),h("div",{cls:"main"},[h("div",{cls:"name",text:t("start")}),h("div",{cls:"addr",text:state.start.addr})]),h("div")]));
-  function leg(a,b){var d=miles(a,b);cum+=d;ul.appendChild(h("li",{cls:"leg"},[Math.round(d)+" "+t("mi")+"  ·  "+Math.round(cum)+" "+t("miTotal")+"  ·  ",h("a",{href:mapsLeg(a,b),target:"_blank",rel:"noopener",text:"Apple Maps"})]))}
+  function leg(a,b){if(navAddr(a)===navAddr(b))return;var d=miles(a,b);cum+=d;ul.appendChild(h("li",{cls:"leg"},[Math.round(d)+" "+t("mi")+"  ·  "+Math.round(cum)+" "+t("miTotal")+"  ·  ",h("a",{href:gDest(b),target:"_blank",rel:"noopener",text:"Google Maps"}),"  ·  ",h("a",{href:mapsLeg(a,b),target:"_blank",rel:"noopener",text:"Apple Maps"})]))}
   r.forEach(function(s,i){leg(prev,s);carsOn+=num(s.cars,1);if(carsOn>cap)over=true;
     var up=h("button",{type:"button","aria-label":t("moveUp"),title:t("moveUp"),text:"↑"});up.disabled=i===0;up.onclick=function(){moveStop(i,-1)};
     var dn=h("button",{type:"button","aria-label":t("moveDown"),title:t("moveDown"),text:"↓"});dn.disabled=i===r.length-1;dn.onclick=function(){moveStop(i,1)};
@@ -524,9 +526,17 @@ function renderItin(){
   box.appendChild(ul);
   if(over)box.appendChild(h("div",{cls:"note",text:t("overCap",{cap:cap})}));
   var pts=[state.start].concat(r);if(hasPt(state.end))pts.push(state.end);
-  var url="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(navAddr(pts[0]))+"&destination="+encodeURIComponent(navAddr(pts[pts.length-1]));
-  var mid=pts.slice(1,-1).map(navAddr);if(mid.length)url+="&waypoints="+encodeURIComponent(mid.join("|"));
-  gm.href=url;gm.hidden=false;
+  var labels=["S"].concat(r.map(function(_,i){return String(i+1)}));if(hasPt(state.end))labels.push("D");
+  var seq=[];pts.forEach(function(p,i){var a=navAddr(p);if(seq.length&&seq[seq.length-1].a===a){seq[seq.length-1].l=labels[i];return}seq.push({a:a,l:labels[i]})});
+  gm.textContent="";
+  var parts=[];for(var i=0;i<seq.length-1;i+=4)parts.push(seq.slice(i,i+5));
+  parts.forEach(function(part,pi){
+    var url="https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+encodeURIComponent(part[0].a)+"&destination="+encodeURIComponent(part[part.length-1].a);
+    var mid=part.slice(1,-1).map(function(x){return x.a});if(mid.length)url+="&waypoints="+encodeURIComponent(mid.join("|"));
+    gm.appendChild(h("a",{cls:"btn"+(pi===0?" primary":""),href:url,target:"_blank",rel:"noopener",text:parts.length>1?t("gmapsPart",{i:pi+1,n:parts.length,a:part[0].l,b:part[part.length-1].l}):t("gmaps")}));
+  });
+  if(parts.length>1)gm.appendChild(h("p",{cls:"muted",style:"margin:0;font-size:.85rem",text:t("gmapsHelp")}));
+  gm.hidden=!parts.length;
 }
 function trip(){
   var r=orderedStops();var est=0;
