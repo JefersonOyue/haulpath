@@ -344,7 +344,7 @@ var TYPE_WORDS=[
   [/\b(CONCESSIONARIA|DEALER|DEALERSHIP|LOJA)\b/,"dealer"]];
 var SOURCE=/\b(IAA|IAAI|COPART|MANHEIM|ADESA|ACV)\b/;
 var INOP=/\b(INOP|INOPERAVEL|NAO FUNCIONA|NAO LIGA|NAO ANDA|NAO RODA|DOESN'?T RUN|DOES NOT RUN|NON[- ]?RUNNER)\b/;
-var MONEY=/\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{2,5}(?:\.\d{1,2})?)|\b(\d{2,5})\s?(?:DOLARES|DOLLARS|USD|CASH|DINHEIRO|REAIS)\b|\b(?:CASH|DINHEIRO|PAGA|PAGAMENTO|PAY|VALOR)\s*:?\s*\$?\s?(\d{2,5})\b/;
+var MONEY=/\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{2,5}(?:\.\d{1,2})?)|\b(\d{2,5})\s?\$(?!\s?\d)|\b(\d{2,5})\s?(?:DOLARES|DOLLARS|USD|CASH|DINHEIRO|REAIS)\b|\b(?:CASH|DINHEIRO|PAGA|PAGAMENTO|PAY|VALOR)\s*:?\s*\$?\s?(\d{2,5})\b/;
 var CASH=/\b(CASH|DINHEIRO)\b/;
 var PHONE=/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
 function isAddress(line){
@@ -361,7 +361,7 @@ function readLabel(line){
   var raw=line.trim(),u=plain(raw),out={action:"pick",type:"",source:"",vehicle:"",inop:false,pay:null,notes:[]};
   var m;
   if(ACTION_DROP.test(u))out.action="drop";
-  m=u.match(MONEY);if(m){out.pay=parseFloat((m[1]||m[2]||m[3]).replace(/,/g,""));}
+  m=u.match(MONEY);if(m){out.pay=parseFloat((m[1]||m[2]||m[3]||m[4]).replace(/,/g,""));}
   if(CASH.test(u))out.notes.push("Cash");
   if(INOP.test(u))out.inop=true;
   var ph=raw.match(PHONE);if(ph)out.notes.push(ph[0].trim());
@@ -386,6 +386,9 @@ function parsePaste(text){
   lines.forEach(function(rawLine){
     var line=rawLine.replace(/^\s*(\d+[.)]|[-*•])\s+/,"").trim();
     if(!line){cur=null;return}
+    var linePay=null,mm=plain(line).match(MONEY);
+    if(mm){var stripped=line.replace(new RegExp(MONEY.source,"i"),"").replace(/\s*[-–|]\s*$/,"").replace(/^\s*[-–|,]\s*/,"").replace(/,\s*$/,"").trim();
+      if(isAddress(stripped)){linePay=readLabel(mm[0]).pay;line=stripped}}
     if(isAddress(line)&&cur&&!label){                               // a second address line for the same car (e.g. city line again)
       var cu=plain(cur.addr),lu=plain(line);if(cu.indexOf(lu)<0&&lu.indexOf(cu)<0)cur.notes.push(line);
       if(lu.indexOf(cu)>=0&&lu.length>cu.length)cur.addr=line;return;
@@ -395,6 +398,7 @@ function parsePaste(text){
       var rec={vehicle:lab.vehicle,type:lab.type,place:sp.place||lab.source||"",addr:sp.addr,inop:lab.inop,pay:lab.pay,notes:lab.notes.slice()};
       if(!rec.type&&sp.place){var pu=plain(sp.place);for(var i=0;i<TYPE_WORDS.length;i++)if(TYPE_WORDS[i][0].test(pu)){rec.type=TYPE_WORDS[i][1];break}}
       if(sp.place&&lab.source&&plain(sp.place).indexOf(plain(lab.source))<0)rec.place=lab.source+" · "+sp.place;
+      if(linePay!=null)rec.pay=linePay;
       if(lab.action==="drop")drop=rec;else cars.push(rec);
       cur=lab.action==="drop"?null:rec;label=null;return;
     }
@@ -403,7 +407,9 @@ function parsePaste(text){
       var x=readLabel(line);if(x.pay!=null&&cur.pay==null)cur.pay=x.pay;if(x.inop)cur.inop=true;cur.notes.push(line);return;
     }
     if(label&&!ACTION_PICK.test(u)&&!ACTION_DROP.test(u)){var y=readLabel(line);label.notes.push(line);if(y.pay!=null)label.pay=y.pay;if(y.inop)label.inop=true;if(!label.type)label.type=y.type;return}
-    label=readLabel(line);cur=null;
+    var nl=readLabel(line);
+    if(label&&!label.used&&label.pay!=null&&nl.pay==null)nl.pay=label.pay;     // "$500" written on its own line before PEGAR
+    label=nl;cur=null;
   });
   return {cars:cars,drop:drop};
 }
