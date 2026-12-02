@@ -125,6 +125,15 @@ label.switch{flex-direction:row;align-items:flex-start;gap:12px;cursor:pointer;p
 .legnav{display:flex;gap:6px;flex:none}
 .lp{width:30px;height:26px;border-radius:8px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel2);color:var(--fg)!important;text-decoration:none;font-size:13px;font-weight:900;font-family:-apple-system,Arial,sans-serif}
 .lp.tp{background:#1d6ff2;border-color:#1d6ff2}
+.acc{padding-top:0;padding-bottom:0}
+.acchead{cursor:pointer;gap:10px;padding:14px 0;margin:0!important;user-select:none;-webkit-tap-highlight-color:transparent}
+.acchead h2{flex:1 1 auto;margin:0}
+.accico{flex:none;width:34px;height:34px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+.chev{flex:none;font-size:26px;line-height:1;color:var(--muted);transition:transform .2s;transform:rotate(0)}
+.acc.open .chev{transform:rotate(90deg);color:var(--accent)}
+.acc.open .accico{border-color:var(--accent)}
+.accbody{display:none;padding-bottom:14px}
+.acc.open .accbody{display:flex;flex-direction:column;gap:12px}
 .boxctl{display:flex;gap:6px;align-items:center;flex:none}
 .navpick{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
 .navpickl{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -252,7 +261,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.019 · 2026-12-02</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="betatag">BETA</b> v1.020 · 2026-12-02</span></div></div>
     <div class="topbtns"><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -905,7 +914,7 @@ function selectStop(id,center){selId=selId===id?null:id;renderItin();drawMap(fal
 function render(){
   state.settings=Object.assign({},DEFAULTS,state.settings||{});
   if(!state.payV2){state.stops.forEach(function(s){if(s.pay===400||s.pay===num(state.settings.payDefault,400))s.pay=null});state.payV2=true}
-  renderWords();applyMode();applyBoxes();
+  setupAcc();renderWords();applyMode();applyBoxes();
   $("exampleNote").hidden=!state.example;
   if(document.activeElement!==$("startAddr"))$("startAddr").value=state.start.gps?(state.start.label||t("myLocation")):(state.start.addr||"");
   if(document.activeElement!==$("endAddr"))$("endAddr").value=state.settings.roundTrip||state.end.round?t("backToStart"):(state.end.addr||"");
@@ -1021,6 +1030,19 @@ function markReal(){state.example=false}
 function freshTrip(){var s=state.settings,tc=state.touched,l=state.lang;state={example:false,start:{addr:""},end:{addr:""},stops:[],order:null,realMiles:null,settings:s,touched:tc,lang:l}}
 $("langBtn").onclick=function(){var o=["en","es","pt"];state.lang=o[(o.indexOf(lang())+1)%3];save();render()};
 var PAGES=["pickups","deliveries","route","config"],page=null;
+/* ---------- Config sections (accordion) ---------- */
+var ACC_ICON={tripH:"🧭",moneyH:"💵",modeCfgH:"🚚",truckH:"⛽",supH:"🛟"};
+var accDone=false;function setupAcc(){if(accDone)return;accDone=true;document.querySelectorAll('section[data-page="config"]').forEach(function(sec){if(sec.classList.contains("acc"))return;
+  var head=sec.firstElementChild;if(head.tagName==="H2"){var w=h("div",{cls:"h2row"});sec.insertBefore(w,head);w.appendChild(head);head=w}
+  var h2=head.querySelector("h2");sec.classList.add("acc");head.classList.add("acchead");head.setAttribute("role","button");head.setAttribute("tabindex","0");
+  head.insertBefore(h("span",{cls:"accico",text:ACC_ICON[h2.id]||"•"}),h2);head.appendChild(h("span",{cls:"chev","aria-hidden":"true",text:"›"}));
+  var body=h("div",{cls:"accbody"});while(head.nextSibling)body.appendChild(head.nextSibling);sec.appendChild(body);
+  head.onclick=function(e){if(e.target.closest(".qbtn"))return;openCfg(sec.classList.contains("open")?null:sec)};
+  head.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();head.onclick(e)}}});
+  openCfg(null)}
+function openCfg(sec){if(typeof sec==="string")sec=$(sec)&&$(sec).closest("section");
+  document.querySelectorAll("section.acc").forEach(function(x){var on=x===sec;x.classList.toggle("open",on);x.querySelector(".acchead").setAttribute("aria-expanded",on?"true":"false")});
+  if(sec)setTimeout(function(){sec.scrollIntoView({block:"start",behavior:"smooth"})},30)}
 function showPage(name,noHash){if(PAGES.indexOf(name)<0)name="pickups";page=name;gcPage(name);
   document.querySelectorAll("section[data-page]").forEach(function(sec){sec.hidden=sec.getAttribute("data-page")!==name||sec.getAttribute("data-off")==="1"});
   document.querySelectorAll(".tabbar [data-go]").forEach(function(b){if(b.getAttribute("data-go")===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -1142,7 +1164,7 @@ $("pasteBtn").onclick=function(){
   $("pasteStatus").textContent=t("noAddr");
 };
 $("reportBtn").onclick=runReport;
-$("reportBtn2").onclick=function(){$("allDone").hidden=true;showPage("config");runReport()};
+$("reportBtn2").onclick=function(){$("allDone").hidden=true;showPage("config");openCfg("moneyH");runReport()};
 $("closeDone").onclick=function(){$("allDone").hidden=true};
 $("helpBtn").onclick=function(){$("helpModal").hidden=false;$("helpModal").querySelector(".modalbox").scrollTop=0};
 $("helpClose").onclick=function(){$("helpModal").hidden=true};
@@ -1259,7 +1281,7 @@ function drawOver(){
   function zoom(f){view.k=Math.max(2,Math.min(4000,view.k*f));applyView()}
   $("zIn").onclick=function(){zoom(1.5)};$("zOut").onclick=function(){zoom(1/1.5)};$("zFit").onclick=function(){drawMap(true)};
   $("zBig").onclick=function(){$("mapWrap").classList.toggle("big");drawMap(true)};
-  document.addEventListener("click",function(e){var c=e.target.closest(".navchange");if(c)showPage("config")});
+  document.addEventListener("click",function(e){var c=e.target.closest(".navchange");if(c){showPage("config");openCfg("tripH")}});
   ["autoPick","autoDel"].forEach(function(k){$(k).onclick=function(){state.settings[k]=!autoOn(k);save();render();if(autoOn(k))autoHideBoxes()}});
   $("navSeg").onclick=function(e){var b=e.target.closest("[data-nav]");if(!b)return;state.settings.navApp=b.getAttribute("data-nav");save();render()};
   $("miniNames").onclick=function(){state.showNames=state.showNames===false;this.setAttribute("aria-pressed",state.showNames?"true":"false");save();drawOver()};
