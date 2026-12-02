@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f5f46">
+<meta name="theme-color" content="#0d0e10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Haul Planner">
@@ -13,33 +13,26 @@
 <link rel="icon" href="icon-192.png">
 <title>HaulPath</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 img{max-width:100%}
 
 /* Layout: one narrow column like a load sheet on a clipboard; trip on top, money in the middle, truck settings last. */
 :root{
-  --bg:#eef0ee; --panel:#ffffff; --fg:#1d2321; --muted:#5d6762; --line:#d3d8d4;
-  --accent:#1f5f46; --accent-fg:#ffffff; --sign:#f2b705; --sign-fg:#1b1b1b;
-  --good:#1f7a3f; --bad:#b3261e; --warn-bg:#fff4cc; --warn-fg:#5a4300;
-  --water:#cfe0e6; --land:#f4f2ea; --coast:#a9b8b2; --border:#b5aea0; --pinring:#ffffff;
+  --bg:#0d0e10; --panel:#17191d; --panel2:#1f2227; --fg:#f2f1ee; --muted:#9a9ea6; --line:#2b2e34;
+  --accent:#ff5a1f; --accent-fg:#120a05; --sign:#ffc400; --sign-fg:#111111;
+  --good:#3ddc84; --bad:#ff4d4d; --warn-bg:#2a220c; --warn-fg:#ffd35a;
+  --water:#0a141a; --land:#1f2328; --coast:#363c44; --border:#4b515a; --pinring:#0d0e10;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#141917; --panel:#1d2421; --fg:#e7ece9; --muted:#9aa59f; --line:#323c37;
-  --accent:#4fb98c; --accent-fg:#0d1612; --sign:#f2b705; --sign-fg:#1b1b1b;
-  --good:#5fcf86; --bad:#ff8a80; --warn-bg:#3a3110; --warn-fg:#ffe08a; --water:#13262d; --land:#26302b; --coast:#3e4d46; --border:#556259; --pinring:#141917; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#141917; --panel:#1d2421; --fg:#e7ece9; --muted:#9aa59f; --line:#323c37;
-  --accent:#4fb98c; --accent-fg:#0d1612; --sign:#f2b705; --sign-fg:#1b1b1b;
-  --good:#5fcf86; --bad:#ff8a80; --warn-bg:#3a3110; --warn-fg:#ffe08a; --water:#13262d; --land:#26302b; --coast:#3e4d46; --border:#556259; --pinring:#141917; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px calc(96px + env(safe-area-inset-bottom,0px))}
 main{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-h1,h2{font-family:var(--display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:.02em;margin:0;text-wrap:balance;text-transform:uppercase}
 h1{font-size:2rem;line-height:1.05}
 h2{font-size:1.35rem}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -48,7 +41,7 @@ h2{font-size:1.35rem}
   display:grid;place-items:center;border:3px solid var(--sign-fg);outline:3px solid var(--sign)}
 .clear span{transform:rotate(-45deg);font-family:var(--display);font-weight:700;text-align:center;line-height:1;font-size:1.25rem}
 .clear small{display:block;font-size:.62rem;letter-spacing:.08em}
-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+section{border-top:3px solid var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1 1 140px;min-width:0}
 label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
@@ -98,6 +91,17 @@ select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1
 .found{font-size:.9rem}
 .found li{margin:2px 0}
 [hidden]{display:none!important}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;flex:none;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.word{font-family:var(--display);font-weight:800;font-style:italic;font-size:2rem;letter-spacing:.03em;line-height:1;text-transform:uppercase}
+.word b{color:var(--accent);font-weight:800}
+.langbtn{font-family:var(--display);font-weight:800;letter-spacing:.08em;min-width:64px;border:2px solid var(--accent);color:var(--accent);background:transparent}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0a0b0d;border-top:2px solid var(--accent);display:grid;grid-template-columns:repeat(4,1fr);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabbar button{background:transparent;border:0;border-radius:8px;color:var(--muted);display:flex;flex-direction:column;gap:2px;padding:6px 2px;font-family:var(--display);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current="page"]{color:var(--accent);background:var(--panel2)}
+.tabbar .count{font-family:var(--body);font-size:.7rem;color:var(--fg)}
 .mapwrap{position:relative;height:320px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--water);touch-action:none}
 .mapwrap.big{height:72vh}
 #map{width:100%;height:100%;display:block;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -141,11 +145,8 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div>
-      <h1 data-t="title">HaulPath</h1>
-      <p class="sub" data-t="sub">Pickups in the best order, with the miles, diesel and pay for the trip.</p>
-      <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" id="langEn" aria-pressed="false">English</button><button type="button" id="langPt" aria-pressed="false">Português</button></div>
-    </div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1></div>
+    <button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma">EN</button>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
 
@@ -153,7 +154,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <span data-t="exampleNote">This is an example trip so you can see how it works.</span> <button class="small" id="clearExample" type="button" data-t="startOwn">Start my own trip</button>
   </div>
 
-  <section aria-labelledby="planH">
+  <section aria-labelledby="planH" data-page="route">
     <h2 id="planH" data-t="bestOrder">Best order</h2>
     <div class="actions">
       <button class="primary" id="planBtn" type="button" data-t="plan">Plan best order</button>
@@ -183,7 +184,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     </div>
   </section>
 
-  <section aria-labelledby="pickH">
+  <section aria-labelledby="pickH" data-page="pickups">
     <h2 id="pickH" data-t="pickups">Pickups</h2>
     <label><span data-t="pasteLabel">Paste your loads</span><textarea id="pasteBox" rows="7"></textarea></label>
     <p class="muted" style="margin:0;font-size:.88rem" data-t="pasteHelp">Paste them the way you write them: a line like "PEGAR SONATA IAA", then the address. One block per car. A line starting with ENTREGAR or DELIVER becomes the drop-off.</p>
@@ -210,7 +211,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     </details>
   </section>
 
-  <section aria-labelledby="delH">
+  <section aria-labelledby="delH" data-page="deliveries">
     <h2 id="delH" data-t="deliveries">Deliveries</h2>
     <label><span data-t="delLabel">Paste deliveries</span><textarea id="delBox" rows="5"></textarea></label>
     <p class="muted" style="margin:0;font-size:.88rem" data-t="delHelp"></p>
@@ -218,7 +219,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <div class="status" id="delStatus" role="status"></div>
   </section>
 
-  <section aria-labelledby="tripH">
+  <section aria-labelledby="tripH" data-page="route">
     <h2 id="tripH" data-t="trip">Trip</h2>
     <label><span data-t="startLabel">Start (yard or where you are)</span><input id="startAddr" autocomplete="street-address"></label>
     <div class="actions"><button type="button" id="gpsBtn" data-t="useGps">Use my current location</button></div>
@@ -226,7 +227,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <label><span data-t="endLabel">Final drop-off (for cars with no delivery address)</span><input id="endAddr"></label>
   </section>
 
-  <section aria-labelledby="moneyH">
+  <section aria-labelledby="moneyH" data-page="config">
     <h2 id="moneyH" data-t="worth">Is this trip worth it?</h2>
     <div class="money" id="money"></div>
     <label><span data-t="realMiles">Real miles from your GPS (optional)</span><input id="realMiles" type="number" min="0" step="1" inputmode="decimal"></label>
@@ -235,7 +236,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <div class="status" id="reportStatus" role="status"></div>
   </section>
 
-  <section aria-labelledby="truckH">
+  <section aria-labelledby="truckH" data-page="config">
     <h2 id="truckH" data-t="truck">Truck and costs</h2>
     <p class="muted" style="margin:0"><span data-t="guessHelp1">Fields marked</span> <span class="chip guess" data-t="guess">guess</span> <span data-t="guessHelp2">are my starting numbers. Change them to yours.</span></p>
     <div class="row" hidden>
@@ -263,6 +264,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <div class="status" id="saveStatus" role="status"></div>
   </section>
 </main>
+<nav class="tabbar" aria-label="Pages"><button type="button" data-go="pickups"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="nav_pickups"></span></button><button type="button" data-go="deliveries"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-t="nav_deliveries"></span></button><button type="button" data-go="route"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="nav_route"></span></button><button type="button" data-go="config"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-t="nav_config"></span></button></nav>
 <div class="modal" id="allDone" hidden role="dialog" aria-modal="true" aria-labelledby="allDoneH">
   <div class="modalbox">
     <h2 id="allDoneH" data-t="allDone">All cars delivered!</h2>
@@ -280,7 +282,7 @@ var ROAD_FACTOR=1.2;
 
 /* ---------- words ---------- */
 var T={
-en:{title:"HaulPath",sub:"Pickups in the best order, with the miles, diesel and pay for the trip.",clearance:"CLEARANCE",
+en:{nav_pickups:"Pickups",nav_deliveries:"Deliveries",nav_route:"Route",nav_config:"Config",title:"HaulPath",sub:"Pickups in the best order, with the miles, diesel and pay for the trip.",clearance:"CLEARANCE",
  exampleNote:"This is an example trip so you can see how it works.",startOwn:"Start my own trip",pickups:"Pickups",
  report:"Trip report (PDF)",reportMaking:"Making the PDF…",reportDone:"PDF ready.",reportFail:"Couldn't make the PDF. Check your internet and try again.",reportNeedPlan:"Plan the route first.",allDone:"All cars delivered!",allDoneText:"Make the trip report with all the cars, money, miles and the route map.",close:"Close",markDone:"Mark done",doneLbl:"Done",doneAt:"Done {t}",rTitle:"HaulPath trip report",rMade:"Made",rSummary:"Summary",rMoney:"Money",rCash:"Cash flow (collect on delivery)",rStops:"Stops in order",rCars:"Cars",rNoteMap:"Map lines are straight between stops. Miles are estimates unless real GPS miles were entered.",rStatus:"Status",rPending:"not done",rCollected:"Collected",rToCollect:"Still to collect",deliveries:"Deliveries",delLabel:"Paste deliveries",delHelp:"Write the car name so I can match it, like \"ENTREGAR SONATA $600 ZELLE\", then the address. The delivery gets the same color as its pickup.",delBtn:"Match deliveries",delRead:"Matched {n} deliveries.",delNoMatch:"No pickup car named: {a}. Use the same name as the pickup.",delEmpty:"Paste at least one delivery first.",fDel:"Delivery address",fMethod:"Payment on delivery",m_none:"Payment: not set",m_cash:"Cash",m_check:"Check",m_zelle:"Zelle",deliverTo:"Deliver to",pickupChip:"Pickup",deliveryChip:"Delivery",collect:"Collect {v}",toCollect:"To collect on delivery",orderRule:"A car has to be picked up before it is delivered.",finalDrop:"Final drop-off",carsHere:"Cars: {a}",noDel:"No delivery address yet",pasteLabel:"Paste your loads",pasteHelp:"Paste them the way you write them: a line like \"PEGAR SONATA IAA\", then the address. One block per car. A line starting with ENTREGAR or DELIVER becomes the drop-off.",
  build:"Build my route",clearAll:"Clear all pickups",clearAllSure:"Tap again to clear",addOne:"Add or edit one car by hand",fVehicle:"Vehicle",fType:"Pickup type",fPlace:"Place name",fAddr:"Address",fPay:"Pay for this car ($)",fNotes:"Notes",
@@ -304,7 +306,7 @@ en:{title:"HaulPath",sub:"Pickups in the best order, with the miles, diesel and 
  needPickup:"Add at least one pickup first.",finding:"Finding the addresses on the map…",done:"Done. {n} pickups put in the shortest order by distance.",
  noLookup:"Address lookup is not available here. Open this page in the Claude app or on claude.ai while signed in.",needOk:"Address lookup needs your OK. Tap Plan best order again and allow it.",
  notFound:"Could not find: {a}. Check those addresses and try again.",lookupFail:"Address lookup failed. Check your internet and try again."},
-pt:{title:"HaulPath",sub:"Coletas na melhor ordem, com milhas, diesel e pagamento da viagem.",clearance:"ALTURA",
+pt:{nav_pickups:"Coletas",nav_deliveries:"Entregas",nav_route:"Rota",nav_config:"Config",title:"HaulPath",sub:"Coletas na melhor ordem, com milhas, diesel e pagamento da viagem.",clearance:"ALTURA",
  exampleNote:"Esta é uma viagem de exemplo para você ver como funciona.",startOwn:"Começar minha viagem",pickups:"Coletas",
  report:"Relatório da viagem (PDF)",reportMaking:"Fazendo o PDF…",reportDone:"PDF pronto.",reportFail:"Não deu para fazer o PDF. Confira sua internet e tente de novo.",reportNeedPlan:"Monte a rota primeiro.",allDone:"Todos os carros entregues!",allDoneText:"Faça o relatório da viagem com todos os carros, dinheiro, milhas e o mapa da rota.",close:"Fechar",markDone:"Marcar feito",doneLbl:"Feito",doneAt:"Feito {t}",rTitle:"Relatório da viagem HaulPath",rMade:"Feito em",rSummary:"Resumo",rMoney:"Dinheiro",rCash:"Fluxo de caixa (receber na entrega)",rStops:"Paradas em ordem",rCars:"Carros",rNoteMap:"As linhas do mapa são retas entre as paradas. As milhas são estimativas, a não ser que as milhas reais do GPS tenham sido colocadas.",rStatus:"Situação",rPending:"não feito",rCollected:"Recebido",rToCollect:"Falta receber",deliveries:"Entregas",delLabel:"Cole as entregas",delHelp:"Escreva o nome do carro para eu achar, tipo \"ENTREGAR SONATA $600 ZELLE\", e depois o endereço. A entrega fica com a mesma cor da coleta.",delBtn:"Juntar entregas",delRead:"Juntei {n} entregas.",delNoMatch:"Nenhum carro de coleta com o nome: {a}. Use o mesmo nome da coleta.",delEmpty:"Cole pelo menos uma entrega primeiro.",fDel:"Endereço de entrega",fMethod:"Pagamento na entrega",m_none:"Pagamento: não definido",m_cash:"Dinheiro",m_check:"Cheque",m_zelle:"Zelle",deliverTo:"Entregar em",pickupChip:"Coleta",deliveryChip:"Entrega",collect:"Receber {v}",toCollect:"Para receber na entrega",orderRule:"O carro tem que ser coletado antes de ser entregue.",finalDrop:"Destino final",carsHere:"Carros: {a}",noDel:"Sem endereço de entrega ainda",pasteLabel:"Cole suas cargas",pasteHelp:"Cole do jeito que você escreve: uma linha como \"PEGAR SONATA IAA\" e depois o endereço. Um bloco por carro. Uma linha que começa com ENTREGAR vira o destino final.",
  build:"Montar minha rota",clearAll:"Apagar todas as coletas",clearAllSure:"Toque de novo para apagar",addOne:"Adicionar ou editar um carro à mão",fVehicle:"Veículo",fType:"Tipo de coleta",fPlace:"Nome do local",fAddr:"Endereço",fPay:"Pagamento deste carro ($)",fNotes:"Observações",
@@ -328,13 +330,15 @@ pt:{title:"HaulPath",sub:"Coletas na melhor ordem, com milhas, diesel e pagament
  needPickup:"Adicione pelo menos uma coleta primeiro.",finding:"Procurando os endereços no mapa…",done:"Pronto. {n} coletas na ordem mais curta pela distância.",
  noLookup:"A busca de endereços não funciona aqui. Abra esta página no app do Claude ou no claude.ai com sua conta.",needOk:"A busca de endereços precisa da sua permissão. Toque em Montar melhor ordem de novo e permita.",
  notFound:"Não encontrei: {a}. Confira esses endereços e tente de novo.",lookupFail:"A busca de endereços falhou. Confira sua internet e tente de novo."}
+,
+es:{title:"HaulPath",sub:"Recogidas en el mejor orden, con millas, diésel y pago del viaje.",clearance:"ALTURA",exampleNote:"Este es un viaje de ejemplo para que veas cómo funciona.",startOwn:"Empezar mi viaje",pickups:"Recogidas",report:"Reporte del viaje (PDF)",reportMaking:"Haciendo el PDF…",reportDone:"PDF listo.",reportFail:"No se pudo hacer el PDF. Revisa tu internet e intenta de nuevo.",reportNeedPlan:"Primero arma la ruta.",allDone:"¡Todos los carros entregados!",allDoneText:"Haz el reporte del viaje con todos los carros, el dinero, las millas y el mapa de la ruta.",close:"Cerrar",markDone:"Marcar hecho",doneLbl:"Hecho",doneAt:"Hecho {t}",rTitle:"Reporte de viaje HaulPath",rMade:"Hecho el",rSummary:"Resumen",rMoney:"Dinero",rCash:"Flujo de caja (cobrar en la entrega)",rStops:"Paradas en orden",rCars:"Carros",rNoteMap:"Las líneas del mapa son rectas entre paradas. Las millas son estimadas, a menos que se pongan las millas reales del GPS.",rStatus:"Estado",rPending:"no hecho",rCollected:"Cobrado",rToCollect:"Falta cobrar",deliveries:"Entregas",delLabel:"Pega las entregas",delHelp:"Escribe el nombre del carro para encontrarlo, como \"ENTREGAR SONATA $600 ZELLE\", y luego la dirección. La entrega queda del mismo color que su recogida.",delBtn:"Juntar entregas",delRead:"Junté {n} entregas.",delNoMatch:"Ningún carro de recogida se llama: {a}. Usa el mismo nombre de la recogida.",delEmpty:"Pega al menos una entrega primero.",fDel:"Dirección de entrega",fMethod:"Pago en la entrega",m_none:"Pago: sin definir",m_cash:"Efectivo",m_check:"Cheque",m_zelle:"Zelle",deliverTo:"Entregar en",pickupChip:"Recogida",deliveryChip:"Entrega",collect:"Cobrar {v}",toCollect:"Por cobrar en la entrega",orderRule:"Un carro tiene que recogerse antes de entregarse.",finalDrop:"Destino final",carsHere:"Carros: {a}",noDel:"Sin dirección de entrega todavía",pasteLabel:"Pega tus cargas",pasteHelp:"Pégalas como las escribes: una línea como \"RECOGER SONATA IAA\" o \"PEGAR SONATA IAA\", y luego la dirección. Un bloque por carro. Una línea que empieza con ENTREGAR se vuelve la entrega.",build:"Armar mi ruta",clearAll:"Borrar todas las recogidas",clearAllSure:"Toca otra vez para borrar",addOne:"Agregar o editar un carro a mano",fVehicle:"Vehículo",fType:"Tipo de recogida",fPlace:"Nombre del lugar",fAddr:"Dirección",fPay:"Pago de este carro ($)",fNotes:"Notas",addCar:"Agregar carro",saveCar:"Guardar cambios",cancel:"Cancelar",trip:"Viaje",useGps:"📍 Usar mi ubicación actual",gpsWorking:"Buscando tu ubicación…",gpsOk:"Salida puesta donde estás ahora.",gpsFail:"No se pudo obtener tu ubicación. En iPhone: Configuración > Privacidad y seguridad > Localización > Sitios web de Safari > Mientras se usa. O escribe la dirección.",myLocation:"Mi ubicación (GPS)",startLabel:"Salida (patio o donde estás)",endLabel:"Destino final (para carros sin dirección de entrega)",startPh:"Vacío: empieza en la primera recogida",endPh:"Vacío: termina en la última parada",bestOrder:"Mapa de la ruta",mapEmpty:"Tus paradas salen aquí después de armar la ruta.",showNames:"Mostrar nombres de los carros en el mapa",straight:"Las líneas son rectas entre paradas, no las calles reales.",osm:"Direcciones encontradas con OpenStreetMap.",manualChip:"tu orden",resetOrder:"Volver al mejor orden",moveUp:"Mover antes",moveDown:"Mover después",changeColor:"Cambiar color",plan:"Armar mejor orden",gmaps:"Abrir ruta en Google Maps",gmapsPart:"Google Maps: parte {i} de {n} (paradas {a} a {b})",gmapsHelp:"Google Maps en iPhone acepta pocas paradas por enlace, así que las rutas largas se dividen en partes. Abre la parte 1 primero.",bridgeChip:"Puentes no revisados todavía",bridgeText:"Esta versión ordena las paradas solo por distancia. Todavía no revisa puentes bajos ni restricciones para camiones. Sigue usando tu GPS de camión para manejar.",worth:"¿Vale la pena este viaje?",realMiles:"Millas reales de tu GPS (opcional)",realPh:"Vacío: usa la estimación",truck:"Camión y costos",guessHelp1:"Los campos marcados",guess:"estimado",guessHelp2:"son números míos para empezar. Cámbialos por los tuyos.",hFt:"Altura (pies)",hIn:"Altura (pulgadas)",weight:"Peso cargado (lbs)",len:"Largo (pies)",mpg:"Millas por galón",diesel:"Diésel ($ por galón)",other:"Otros costos ($ por milla)",cap:"Carros que caben en el tráiler",payDef:"Pago usual por carro ($)",otherHelp:"Otros costos son llantas, mantenimiento, seguro, peajes y similares, repartidos por milla. Las distancias son en línea recta por 1.2 para estimar millas de carretera.",t_auction:"Subasta",t_shop:"Taller",t_residence:"Residencia",t_dealer:"Concesionario",t_other:"Otro",noPickups:"Todavía no hay recogidas. Pega tus cargas arriba.",payNotSet:"sin pago",usualTag:"(pago usual)",approx:"ubicación aproximada",notLocated:"sin ubicar todavía",inop:"no funciona",edit:"Editar",remove:"Quitar",removeSure:"Toca otra vez para quitar",start:"Salida",deliver:"Entregar",onTrailer:"{n} de {cap} carros en el tráiler",tapPlan:"Toca Armar mejor orden para poner las paradas en el orden más corto.",addFirst:"Primero agrega recogidas.",mi:"mi",miTotal:"mi en total",overCap:"Ojo: este viaje tiene más carros de los que caben en tu tráiler ({cap}). Tendrías que entregar algunos antes de las últimas recogidas.",planFirst:"Arma el mejor orden para ver millas, diésel y ganancia. Pago hasta ahora: {pay} por {cars} carros.",profit:"Tu ganancia después de diésel, chofer y costos",driverPct:"Pago del chofer (% de la carga)",driverKpi:"Chofer ({p}%)",driverRow:"Chofer: {p}% de {v}",loadTotal:"Carga completa",afterDriver:"Queda después del chofer",profitShort:"Tu ganancia",driverHelp:"El pago del chofer es un % de la carga completa. Pon 0 si manejas tú.",payFor:"Pago de {cars} carros",milesGps:"Millas (del GPS)",milesEst:"Millas (estimado)",payMile:"Pago por milla",profitCar:"Ganancia por carro",dieselRow:"Diésel: {gal} gal a {p}",otherRow:"Otros costos: {mi} mi a {p}",totalCost:"Costo total",costMile:"Costo del camión por milla (diésel + otros)",savedDevice:"Guardado en este teléfono.",savedAcct:"Guardado en tu cuenta.",saveFail:"No se pudo guardar en tu cuenta. Por ahora queda en este aparato.",slow:"Tu cuenta tarda en responder. Usando la copia de este aparato.",pasteEmpty:"Pega al menos una dirección primero.",readCars:"Leí {n} carros de lo que pegaste.",readDrop:"Destino final: {a}.",askingClaude:"Ese formato es raro. Pidiéndole a Claude que lo lea…",noAddr:"No encontré direcciones en lo que pegaste. Revisa que cada carro tenga calle, ciudad y estado.",needPickup:"Agrega al menos una recogida primero.",finding:"Buscando las direcciones en el mapa…",findingN:"Buscando direcciones en el mapa ({i} de {n})…",done:"Listo. {n} recogidas en el orden más corto por distancia.",noLookup:"La búsqueda de direcciones no funciona aquí.",needOk:"La búsqueda de direcciones necesita tu permiso. Toca Armar mejor orden otra vez y permítelo.",notFound:"No encontré: {a}. Revisa esas direcciones e intenta de nuevo.",lookupFail:"La búsqueda de direcciones falló. Revisa tu internet e intenta de nuevo.",nav_pickups:"Recogidas",nav_deliveries:"Entregas",nav_route:"Ruta",nav_config:"Config"}
 };
 var TYPES=["auction","shop","residence","dealer","other"];
 var COLORS=["#d1495b","#2e6fdb","#e07b00","#2f9e44","#8e44ad","#0f8b8d","#c2255c","#8d5a2b","#364fc7","#6b8e23"];
 function colorOf(s){var i=typeof s.color==="number"?s.color:state.stops.indexOf(s);return COLORS[((i%COLORS.length)+COLORS.length)%COLORS.length]}
 function cityOf(a){var p=String(a||"").split(",").map(function(x){return x.trim()}).filter(Boolean);return p.length>=3?p[p.length-2]:p[0]||""}
 var selId=null;
-function lang(){return state.lang==="pt"||state.lang==="en"?state.lang:((navigator.language||"").toLowerCase().indexOf("pt")===0?"pt":"en")}
+function lang(){var L=state.lang;if(L==="pt"||L==="en"||L==="es")return L;var n=(navigator.language||"").toLowerCase();return n.indexOf("pt")===0?"pt":(n.indexOf("es")===0?"es":"en")}
 function t(k,v){var s=(T[lang()]||T.en)[k]||T.en[k]||k;if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
 
 var DEL_PH="ENTREGAR SONATA $600 ZELLE\n100 Main St, Houston, TX 77002\n\nENTREGAR FORD EDGE CASH\n55 Oak Ave, Dallas, TX 75201";
@@ -367,18 +371,18 @@ function uid(){return Math.random().toString(36).slice(2,10)}
 
 /* ---------- paste reader ---------- */
 function plain(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase()}
-var ACTION_PICK=/^(PEGAR|PEGA|BUSCAR|COLETAR|COLETA|RETIRAR|PICK\s*-?\s*UP|PICKUP|PU)\b/;
-var ACTION_DROP=/^(ENTREGAR|ENTREGA|LEVAR|DELIVER|DELIVERY|DROP\s*-?\s*OFF|DROP)\b/;
+var ACTION_PICK=/^(PEGAR|PEGA|BUSCAR|COLETAR|COLETA|RETIRAR|RECOGER|RECOGIDA|LEVANTAR|PICK\s*-?\s*UP|PICKUP|PU)\b/;
+var ACTION_DROP=/^(ENTREGAR|ENTREGA|LEVAR|DEJAR|LLEVAR|DELIVER|DELIVERY|DROP\s*-?\s*OFF|DROP)\b/;
 var TYPE_WORDS=[
-  [/\b(IAA|IAAI|COPART|MANHEIM|ADESA|ACV|AMERICA'?S AUTO AUCTION|LEILAO|AUCTION)\b/,"auction"],
-  [/\b(OFICINA|MECANICO|MECANICA|FUNILARIA|BODY\s*SHOP|SHOP|REPAIR|GARAGE)\b/,"shop"],
+  [/\b(IAA|IAAI|COPART|MANHEIM|ADESA|ACV|AMERICA'?S AUTO AUCTION|LEILAO|SUBASTA|AUCTION)\b/,"auction"],
+  [/\b(OFICINA|TALLER|MECANICO|MECANICA|FUNILARIA|BODY\s*SHOP|SHOP|REPAIR|GARAGE)\b/,"shop"],
   [/\b(RESIDENCIA|RESIDENCE|CASA|HOME|HOUSE|CLIENTE|CUSTOMER|PRIVATE)\b/,"residence"],
-  [/\b(CONCESSIONARIA|DEALER|DEALERSHIP|LOJA)\b/,"dealer"]];
+  [/\b(CONCESSIONARIA|CONCESIONARIO|AGENCIA|DEALER|DEALERSHIP|LOJA)\b/,"dealer"]];
 var SOURCE=/\b(IAA|IAAI|COPART|MANHEIM|ADESA|ACV)\b/;
-var INOP=/\b(INOP|INOPERAVEL|NAO FUNCIONA|NAO LIGA|NAO ANDA|NAO RODA|DOESN'?T RUN|DOES NOT RUN|NON[- ]?RUNNER)\b/;
-var MONEY=/\$?\s?\b(\d{1,3}(?:\.\d{1,2})?)\s?K\b|\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{2,5}(?:\.\d{1,2})?)|\b(\d{2,5})\s?\$(?!\s?\d)|\b(\d{2,5})\s?(?:DOLARES|DOLLARS|USD|CASH|DINHEIRO|REAIS|ZELLE|CHECK|CHEQUE)\b|\b(?:CASH|DINHEIRO|ZELLE|CHECK|CHEQUE|PAGA|PAGAMENTO|PAY|VALOR)\s*:?\s*\$?\s?(\d{2,5})\b/;
-var CASH=/\b(CASH|DINHEIRO|ZELLE|CHECK|CHEQUE|EM CHEQUE)\b/g;
-function methodOf(u){if(/\bZELLE\b/.test(u))return "zelle";if(/\b(CHECK|CHEQUE)\b/.test(u))return "check";if(/\b(CASH|DINHEIRO)\b/.test(u))return "cash";return ""}
+var INOP=/\b(INOP|INOPERAVEL|NAO FUNCIONA|NAO LIGA|NAO ANDA|NAO RODA|NO FUNCIONA|NO PRENDE|NO ARRANCA|NO CAMINA|DOESN'?T RUN|DOES NOT RUN|NON[- ]?RUNNER)\b/;
+var MONEY=/\$?\s?\b(\d{1,3}(?:\.\d{1,2})?)\s?K\b|\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{2,5}(?:\.\d{1,2})?)|\b(\d{2,5})\s?\$(?!\s?\d)|\b(\d{2,5})\s?(?:DOLARES|DOLLARS|USD|CASH|DINHEIRO|EFECTIVO|REAIS|ZELLE|CHECK|CHEQUE)\b|\b(?:CASH|DINHEIRO|EFECTIVO|PAGO|ZELLE|CHECK|CHEQUE|PAGA|PAGAMENTO|PAY|VALOR)\s*:?\s*\$?\s?(\d{2,5})\b/;
+var CASH=/\b(CASH|DINHEIRO|EFECTIVO|ZELLE|CHECK|CHEQUE|EM CHEQUE)\b/g;
+function methodOf(u){if(/\bZELLE\b/.test(u))return "zelle";if(/\b(CHECK|CHEQUE)\b/.test(u))return "check";if(/\b(CASH|DINHEIRO|EFECTIVO)\b/.test(u))return "cash";return ""}
 var PHONE=/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
 function isAddress(line){
   var u=plain(line);
@@ -675,9 +679,9 @@ function renderSettings(){
   $("signH").textContent=num(st.hFt,13)+"'-"+num(st.hIn,6)+"\"";
 }
 function renderWords(){
-  var L=lang();document.documentElement.lang=L==="pt"?"pt-BR":"en";
+  var L=lang();document.documentElement.lang=L==="pt"?"pt-BR":(L==="es"?"es":"en");
   document.querySelectorAll("[data-t]").forEach(function(el){el.textContent=t(el.getAttribute("data-t"))});
-  $("langEn").setAttribute("aria-pressed",L==="en");$("langPt").setAttribute("aria-pressed",L==="pt");
+  $("langBtn").textContent=L.toUpperCase();
   $("startAddr").placeholder=t("startPh");$("endAddr").placeholder=t("endPh");$("realMiles").placeholder=t("realPh");
   $("pasteBox").placeholder=PASTE_PH;
   var sel=$("fType"),cur=sel.value;sel.textContent="";sel.appendChild(h("option",{value:"",text:"–"}));
@@ -728,7 +732,7 @@ function mapPng(W,H){
     CITIES.forEach(function(ci){var q=P(ci[2],ci[1]);if(q[0]<4||q[1]<8||q[0]>W-40||q[1]>H-4)return;g.beginPath();g.arc(q[0],q[1],2,0,7);g.fill();g.fillText(ci[0],q[0]+4,q[1]-3)})}
   if(rp.line&&pts.length>1){g.strokeStyle="#1d2321";g.lineWidth=2.5;g.globalAlpha=.75;g.beginPath();pts.forEach(function(q,i){var a=P(q.p.lon,q.p.lat);i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1])});g.stroke();g.globalAlpha=1}
   g.textAlign="center";g.textBaseline="middle";g.font="700 11px sans-serif";
-  pts.forEach(function(q){var a=P(q.p.lon,q.p.lat),fill=q.kind==="car"?colorOf(q.s):(q.kind==="start"?"#5d6762":"#f2b705");
+  pts.forEach(function(q){var a=P(q.p.lon,q.p.lat),fill=q.kind==="car"?colorOf(q.s):(q.kind==="start"?"#9a9ea6":"#ffc400");
     if(q.drop){g.fillStyle="#fff";g.strokeStyle=fill;g.lineWidth=3;g.fillRect(a[0]-10,a[1]-10,20,20);g.strokeRect(a[0]-10,a[1]-10,20,20);g.fillStyle=fill}
     else{g.fillStyle=fill;g.beginPath();g.arc(a[0],a[1],11,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=2;g.stroke();g.fillStyle=q.kind==="end"?"#1b1b1b":"#fff"}
     g.fillText(q.label,a[0],a[1]+.5)});
@@ -797,8 +801,15 @@ function runReport(){
 /* ---------- events ---------- */
 function markReal(){state.example=false}
 function freshTrip(){var s=state.settings,tc=state.touched,l=state.lang;state={example:false,start:{addr:""},end:{addr:""},stops:[],order:null,realMiles:null,settings:s,touched:tc,lang:l}}
-$("langEn").onclick=function(){state.lang="en";save();render()};
-$("langPt").onclick=function(){state.lang="pt";save();render()};
+$("langBtn").onclick=function(){var o=["en","es","pt"];state.lang=o[(o.indexOf(lang())+1)%3];save();render()};
+var PAGES=["pickups","deliveries","route","config"],page=null;
+function showPage(name,noHash){if(PAGES.indexOf(name)<0)name="pickups";page=name;
+  document.querySelectorAll("section[data-page]").forEach(function(sec){sec.hidden=sec.getAttribute("data-page")!==name});
+  document.querySelectorAll(".tabbar [data-go]").forEach(function(b){if(b.getAttribute("data-go")===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(!noHash){try{history.replaceState(null,"","#"+name)}catch(e){location.hash=name}}
+  window.scrollTo(0,0);if(name==="route")setTimeout(function(){drawMap(true)},30)}
+document.querySelectorAll(".tabbar [data-go]").forEach(function(b){b.onclick=function(){showPage(b.getAttribute("data-go"))}});
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(PAGES.indexOf(h)>=0&&h!==page)showPage(h,true)});
 function bindAddr(id,key){$(id).addEventListener("change",function(e){var v=e.target.value.trim();if(v!==state[key].addr){state[key]={addr:v};state.order=null;markReal();save();render()}})}
 bindAddr("startAddr","start");bindAddr("endAddr","end");
 $("gpsBtn").onclick=function(){
@@ -815,7 +826,7 @@ $("gpsBtn").onclick=function(){
 $("realMiles").addEventListener("input",function(e){var v=e.target.value;state.realMiles=v===""?null:num(v,null);save();renderMoney()});
 Object.keys(GUESS_KEYS).forEach(function(k){$(GUESS_KEYS[k]).addEventListener("input",function(e){
   var v=num(e.target.value,null);if(v==null)return;state.settings[k]=v;state.touched=state.touched||{};state.touched[k]=true;save();renderSettings();renderPickups();renderItin();renderMoney()})});
-$("clearExample").onclick=function(){freshTrip();save();render();$("pasteBox").focus()};
+$("clearExample").onclick=function(){freshTrip();save();render();showPage("pickups");$("pasteBox").focus()};
 $("clearAll").onclick=function(){var b=this;if(b.dataset.armed){delete b.dataset.armed;freshTrip();save();render();return}
   b.dataset.armed="1";b.textContent=t("clearAllSure");setTimeout(function(){delete b.dataset.armed;b.textContent=t("clearAll")},3000)};
 function startEdit(id){var s=state.stops.find(function(x){return x.id===id});if(!s)return;editingId=id;$("addBox").open=true;
@@ -842,7 +853,7 @@ function addParsed(res){
   if(dr.matched)msg+=" "+t("delRead",{n:dr.matched});if(dr.missing.length)msg+=" "+t("delNoMatch",{a:dr.missing.join(", ")});
   $("pasteStatus").textContent=msg;
   $("pasteBox").value="";state.order=null;save();render();
-  $("planH").scrollIntoView({behavior:"smooth",block:"start"});
+  showPage("route");
   $("planBtn").click();
 }
 $("pasteBtn").onclick=function(){
@@ -852,7 +863,7 @@ $("pasteBtn").onclick=function(){
   $("pasteStatus").textContent=t("noAddr");
 };
 $("reportBtn").onclick=runReport;
-$("reportBtn2").onclick=function(){$("allDone").hidden=true;$("moneyH").scrollIntoView({block:"start"});runReport()};
+$("reportBtn2").onclick=function(){$("allDone").hidden=true;showPage("config");runReport()};
 $("closeDone").onclick=function(){$("allDone").hidden=true};
 setTimeout(function(){loadPdfLib().catch(function(){})},1500);
 $("delBtn").onclick=function(){
@@ -860,7 +871,7 @@ $("delBtn").onclick=function(){
   var res=parsePaste(text,true);var dr=applyDrops(res.drops);
   var msg=dr.matched?t("delRead",{n:dr.matched}):"";if(dr.missing.length)msg+=(msg?" ":"")+t("delNoMatch",{a:dr.missing.join(", ")});
   if(!dr.matched&&!dr.missing.length)msg=t("noAddr");st.textContent=msg;
-  if(dr.matched){$("delBox").value="";state.order=null;markReal();save();render();$("planH").scrollIntoView({behavior:"smooth",block:"start"});$("planBtn").click()}
+  if(dr.matched){$("delBox").value="";state.order=null;markReal();save();render();showPage("route");$("planBtn").click()}
 };
 $("planBtn").onclick=function(){
   var btn=this,st=$("planStatus");
@@ -923,7 +934,7 @@ function drawOver(){
   if(rp.line&&rp.pts.length>1){var d="";rp.pts.forEach(function(q,i){var p=toScreen(merc(q.p.lon,q.p.lat));d+=(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)});overG.appendChild(svgEl("path",{d:d,"class":"route"}))}
   var names=state.showNames!==false,labels=[];
   rp.pts.forEach(function(q){var p=toScreen(merc(q.p.lon,q.p.lat));var g=svgEl("g",{"class":"pin"+(q.s&&q.s.id===selId?" sel":""),transform:"translate("+p[0].toFixed(1)+","+p[1].toFixed(1)+")"});
-    var fill=q.kind==="car"?colorOf(q.s):(q.kind==="start"?"#5d6762":"#f2b705");
+    var fill=q.kind==="car"?colorOf(q.s):(q.kind==="start"?"#9a9ea6":"#ffc400");
     if(q.drop){g.appendChild(svgEl("rect",{x:-12,y:-12,width:24,height:24,rx:5,fill:"#fff",stroke:fill,"stroke-width":3.5}))}
     else g.appendChild(svgEl("circle",{r:13,fill:fill}));
     var tx=svgEl("text",{});tx.textContent=q.label;if(q.kind==="end")tx.setAttribute("style","fill:#1b1b1b");if(q.drop)tx.setAttribute("style","fill:"+fill);g.appendChild(tx);
@@ -958,6 +969,7 @@ function drawOver(){
 })();
 window.__parsePaste=parsePaste;
 load();
+(function(){var h=location.hash.slice(1);showPage(PAGES.indexOf(h)>=0?h:(state.stops.length&&!state.example?"route":"pickups"),true)})();
 })();
 </script>
 
