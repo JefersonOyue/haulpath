@@ -328,7 +328,7 @@ select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1
 .logo{width:44px;height:44px;flex:none;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
 .word{font-family:var(--display);font-weight:800;font-style:italic;font-size:2rem;letter-spacing:.03em;line-height:1;text-transform:uppercase}
 .word b{color:var(--accent);font-weight:800}
-.topbtns{display:grid;grid-template-columns:40px 40px;grid-template-areas:"th th" "lg hp";column-gap:6px;row-gap:0;align-items:center;justify-items:center}
+.topbtns{display:grid;grid-template-columns:40px 40px;grid-template-areas:"lg th" ". hp";column-gap:6px;row-gap:0;align-items:center;justify-items:center}
 .topbtns #themeBtn{grid-area:th}.topbtns #langBtn{grid-area:lg}.topbtns #helpBtn{grid-area:hp}
 .topbtns #langBtn,.topbtns #helpBtn{border:0!important;background:transparent!important;box-shadow:none;min-width:40px;min-height:36px;padding:0;color:var(--accent)}
 .topbtns #langBtn small,.topbtns #helpBtn small{display:none}
@@ -431,7 +431,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.063 · 2026-12-05</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.064 · 2026-12-05</span></div></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="themebtn" id="themeBtn" aria-label="Day / night"><b id="themeIco"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg></b><small id="themeTxt">day</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
