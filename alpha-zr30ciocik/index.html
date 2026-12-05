@@ -284,18 +284,18 @@ select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1
 .logo{width:44px;height:44px;flex:none;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
 .word{font-family:var(--display);font-weight:800;font-style:italic;font-size:2rem;letter-spacing:.03em;line-height:1;text-transform:uppercase}
 .word b{color:var(--accent);font-weight:800}
-.topbtns{display:flex;gap:8px;align-items:stretch}
-.langbtn,.helpbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 10px;line-height:1.05}
-.langbtn b,.helpbtn b{font-size:17px}
-.langbtn small,.helpbtn small{font-family:var(--body,inherit);font-size:9.5px;font-weight:600;letter-spacing:.02em;text-transform:lowercase;opacity:.85;white-space:nowrap}
-.helpbtn{font-family:var(--display);font-weight:800;min-width:64px;border:2px solid var(--line);color:var(--fg);background:var(--panel)}
+.topbtns{display:flex;gap:6px;align-items:center}
+.langbtn,.helpbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 6px;line-height:1.05;min-height:0;border-radius:9px}
+.langbtn b,.helpbtn b{font-size:11px}
+.langbtn small,.helpbtn small{font-family:var(--body,inherit);font-size:7.5px;font-weight:600;letter-spacing:.02em;text-transform:lowercase;opacity:.85;white-space:nowrap}
+.helpbtn{font-family:var(--display);font-weight:800;min-width:40px;border:1.5px solid var(--line);color:var(--fg);background:var(--panel)}
 .helpbox{max-height:calc(100dvh - 48px);overflow:auto}
 .helpbox .fmt{margin-bottom:12px}
 .helpbox ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
 .helpbox li b{color:var(--accent);font-family:var(--display);text-transform:uppercase;letter-spacing:.03em}
 .helpbox code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13px;white-space:pre-wrap}
 .helpbox .tips{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px}
-.langbtn{font-family:var(--display);font-weight:800;letter-spacing:.08em;min-width:64px;border:2px solid var(--accent);color:var(--accent);background:transparent}
+.langbtn{font-family:var(--display);font-weight:800;letter-spacing:.08em;min-width:40px;border:1.5px solid var(--accent);color:var(--accent);background:transparent}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0a0b0d;border-top:2px solid var(--accent);display:grid;grid-template-columns:repeat(5,1fr);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabbar button{background:transparent;border:0;border-radius:8px;color:var(--muted);display:flex;flex-direction:column;gap:2px;padding:6px 2px;font-family:var(--display);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
@@ -373,8 +373,8 @@ document.getElementById("pinGo").onclick=go;document.getElementById("pinIn").onk
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.049 · 2026-12-05</span></div></div>
-    <div class="topbtns"><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.050 · 2026-12-05</span></div></div>
+    <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
 
