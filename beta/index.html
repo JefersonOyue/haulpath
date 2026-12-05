@@ -383,7 +383,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.052 · 2026-12-05</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.053 · 2026-12-05</span></div></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -1718,7 +1718,7 @@ function drawOver(){
   ["autoPick","autoDel"].forEach(function(k){$(k).onchange=function(){state.settings[k]=this.checked;save();render();if(this.checked)autoHideBoxes()}});
   (function(){var g=$("routeGear"),pop=$("routePop");function setOpen(o){pop.hidden=!o;g.setAttribute("aria-expanded",o?"true":"false")}
     g.onclick=function(e){e.stopPropagation();setOpen(pop.hidden)};
-    document.addEventListener("click",function(e){if(!pop.hidden&&!pop.contains(e.target)&&e.target!==g&&!e.target.closest("#infoModal"))setOpen(false)},true)})();
+    document.addEventListener("click",function(e){if(!pop.hidden&&!pop.contains(e.target)&&!g.contains(e.target)&&!e.target.closest("#infoModal"))setOpen(false)},true)})();
   $("fbSend").onclick=sendFeedback;$("bugBtn").onclick=sendBug;
   document.querySelectorAll("[data-step]").forEach(function(b){b.onclick=function(){var a=b.getAttribute("data-step").split(",");stepDeck(a[0],+a[1])}});
   $("slotClose").onclick=function(){$("slotModal").hidden=true};$("slotModal").onclick=function(e){if(e.target===this)this.hidden=true};
