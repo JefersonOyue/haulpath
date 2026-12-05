@@ -391,7 +391,7 @@ document.getElementById("pinGo").onclick=go;document.getElementById("pinIn").onk
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.053 · 2026-12-05</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.054 · 2026-12-05</span></div></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -1546,7 +1546,7 @@ function openMiss(){var list=missingCars();if(!list.length||state.example)return
     if(s.del&&s.del.addr&&!hasZip(s.del.addr)){var d=h("input",{"data-k":"del","data-id":s.id});d.value=s.del.addr;kids.push(h("label",null,[h("span",{text:t("missDel")}),d]))}
     box.appendChild(h("div",{cls:"missrow"},kids))});
   $("missModal").hidden=false}
-$("missLater").onclick=function(){$("missModal").hidden=true};
+$("missLater").onclick=function(){$("missModal").hidden=true};$("missModal").onclick=function(e){if(e.target===this)this.hidden=true};
 $("missSave").onclick=function(){var changed=false;
   $("missList").querySelectorAll("input").forEach(function(inp){var s=state.stops.find(function(x){return x.id===inp.getAttribute("data-id")});if(!s)return;var v=inp.value.trim();if(!v)return;var k=inp.getAttribute("data-k");
     if(k==="pay"){var n=parseFloat(v.replace(/[$,\s]/g,""));if(n>0){s.pay=n;changed=true}}
@@ -1592,7 +1592,7 @@ $("pasteBtn").onclick=function(){
 };
 $("reportBtn").onclick=runReport;
 $("reportBtn2").onclick=function(){$("allDone").hidden=true;showPage("config");openCfg("moneyH");runReport()};
-$("closeDone").onclick=function(){$("allDone").hidden=true};
+$("closeDone").onclick=function(){$("allDone").hidden=true};$("allDone").onclick=function(e){if(e.target===this)this.hidden=true};
 $("helpBtn").onclick=function(){$("helpModal").hidden=false;$("helpModal").querySelector(".modalbox").scrollTop=0};
 $("helpClose").onclick=function(){$("helpModal").hidden=true};
 $("helpModal").onclick=function(e){if(e.target===this)this.hidden=true};
