@@ -102,7 +102,9 @@ label.switch{flex-direction:row;align-items:flex-start;gap:12px;cursor:pointer;p
 .planrow{display:flex;align-items:center;gap:8px;margin-top:4px}
 .planrow{position:relative;justify-content:space-between}
 .planrow #planBtn{flex:0 1 auto;min-width:0;padding:10px 18px;font-size:.95rem}
-.gearbtn{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);line-height:1;display:inline-grid;place-items:center}
+button,a,select,.qbtn{touch-action:manipulation}
+.routepop{will-change:transform}
+.gearbtn{flex:none;-webkit-tap-highlight-color:transparent;width:44px;height:44px;min-height:0;padding:0;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);line-height:1;display:inline-grid;place-items:center}
 .gearbtn[aria-expanded="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
 .routepop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(290px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .routepop .rphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -383,7 +385,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.054 · 2026-12-05</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.055 · 2026-12-05</span></div></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -1717,8 +1719,10 @@ function drawOver(){
   document.addEventListener("click",function(e){var c=e.target.closest(".navchange");if(c){showPage("config");openCfg("tripH")}});
   ["autoPick","autoDel"].forEach(function(k){$(k).onchange=function(){state.settings[k]=this.checked;save();render();if(this.checked)autoHideBoxes()}});
   (function(){var g=$("routeGear"),pop=$("routePop");function setOpen(o){pop.hidden=!o;g.setAttribute("aria-expanded",o?"true":"false")}
-    g.onclick=function(e){e.stopPropagation();setOpen(pop.hidden)};
-    document.addEventListener("click",function(e){if(!pop.hidden&&!pop.contains(e.target)&&!g.contains(e.target)&&!e.target.closest("#infoModal"))setOpen(false)},true)})();
+    var lastTouch=0;function tog(e){e.stopPropagation();setOpen(pop.hidden)}
+    g.addEventListener("touchend",function(e){e.preventDefault();lastTouch=Date.now();tog(e)},{passive:false});g.onclick=function(e){if(Date.now()-lastTouch<700){e.stopPropagation();return}tog(e)};
+    function outside(e){if(!pop.hidden&&!pop.contains(e.target)&&!g.contains(e.target)&&!e.target.closest("#infoModal"))setOpen(false)}
+    document.addEventListener("touchstart",outside,{capture:true,passive:true});document.addEventListener("click",outside,true)})();
   $("fbSend").onclick=sendFeedback;$("bugBtn").onclick=sendBug;
   document.querySelectorAll("[data-step]").forEach(function(b){b.onclick=function(){var a=b.getAttribute("data-step").split(",");stepDeck(a[0],+a[1])}});
   $("slotClose").onclick=function(){$("slotModal").hidden=true};$("slotModal").onclick=function(e){if(e.target===this)this.hidden=true};
