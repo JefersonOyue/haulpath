@@ -458,7 +458,7 @@ document.getElementById("pinGo").onclick=go;document.getElementById("pinIn").onk
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.078 · 2026-12-06</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.079 · 2026-12-06</span></div></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="themebtn" id="themeBtn" aria-label="Day / night"><b id="themeIco"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg></b><small id="themeTxt">day</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -923,7 +923,7 @@ function miles(a,b){var R=3958.8,toR=Math.PI/180;var dLat=(b.lat-a.lat)*toR,dLon
 function hasPt(p){return p&&typeof p.lat==="number"&&typeof p.lon==="number"}
 
 function wait(ms){return new Promise(function(res){setTimeout(res,ms)})}
-var lastCall=0,GEO_V=3,cbN=0;
+var lastCall=0,GEO_V=4,cbN=0;
 /* US Census geocoder (street-level, free, no key) via JSONP */
 function census(line){return new Promise(function(res){var nm="__hpc"+(++cbN),sc=document.createElement("script"),done=false;
   function fin(v){if(done)return;done=true;try{delete window[nm]}catch(e){window[nm]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc);res(v)}
@@ -948,6 +948,12 @@ function splitAddr(addr){
   if(m&&parts.length>=2){st=m[1].toUpperCase();var before=last.slice(0,m.index).trim();
     if(before){city=before}else{city=parts[parts.length-2];parts=parts.slice(0,-1)}parts=parts.slice(0,-1);}
   else if(parts.length>=3){city=parts[parts.length-2];parts=parts.slice(0,-2)}
+  /* no comma between street and city: "3800 W Armitage Ave Chicago" */
+  function cut(x){var w=x.split(" "),SUF=/^(st|street|rd|road|ave|av|avenue|hwy|highway|blvd|boulevard|dr|drive|ln|lane|pkwy|parkway|way|ct|court|pl|place|cir|circle|ter|terrace|trl|trail|loop|pike|fwy|freeway|expy|row|run|xing)\.?$/i;
+    if(!/^\d+[A-Z]?$/i.test(w[0]||""))return null;var k=1;if(/^[NSEW]{1,2}\.?$/i.test(w[k]||""))k++;
+    for(var j=k+1;j<w.length-1;j++){if(SUF.test(w[j])){var e=j+1;if(/^[NSEW]{1,2}\.?$/i.test(w[e]||"")&&e<w.length-1)e++;return [w.slice(0,e).join(" "),w.slice(e).join(" ")]}}return null}
+  if(city&&/^\d/.test(city)){var cc=cut(city);if(cc){parts.push(cc[0]);city=cc[1]}}
+  if(!city&&parts.length===1){var m2=parts[0].match(/^(.*?)\s+([A-Z]{2})\.?\s+(\d{5})(?:-\d{4})?$/i);if(m2){var c2=cut(m2[1]);if(c2){parts=[c2[0]];city=c2[1];st=m2[2].toUpperCase()}}}
   for(var i=0;i<parts.length;i++){if(/^\d+[A-Z]?\b/i.test(parts[i])||/\d/.test(parts[i])&&/\b(st|street|rd|road|ave|avenue|hwy|highway|blvd|dr|drive|ln|lane|pkwy|way|ct|fm|cr|co rd|loop|pike|trl)\b/i.test(parts[i])){street=parts[i];name=parts.slice(0,i).join(", ");break}}
   if(!street&&parts.length){street=parts[parts.length-1];name=parts.slice(0,-1).join(", ")}
   return {zip:zip,state:st,city:city,street:street,name:name}
@@ -964,12 +970,13 @@ function locate(p){
   var c=geoCache[p.addr];if(c){p.lat=c.lat;p.lon=c.lon;p.approx=c.approx;p.geoV=GEO_V;return Promise.resolve(true)}
   var A=splitAddr(p.addr),E=encodeURIComponent;
   var tries=[];
+  /* US Census first: best for US street numbers */
+  tries.push({census:A.street&&(A.city||A.zip)?[A.street,A.city,(A.state+" "+A.zip).trim()].filter(Boolean).join(", "):String(p.addr||"").replace(/\s*\n\s*/g,", ")});
   if(A.street&&(A.city||A.zip)){
     tries.push({q:"street="+E(A.street)+(A.city?"&city="+E(A.city):"")+(A.state?"&state="+E(A.state):"")+(A.zip?"&postalcode="+E(A.zip):""),street:1});
     tries.push({q:"q="+E([A.street,A.city,(A.state+" "+A.zip).trim()].filter(Boolean).join(", ")),street:1});
     if(A.zip)tries.push({q:"street="+E(A.street)+"&postalcode="+E(A.zip)+"&country=us",street:1});
   }
-  if(A.street&&(A.city||A.zip))tries.push({census:[A.street,A.city,(A.state+" "+A.zip).trim()].filter(Boolean).join(", ")});
   tries.push({q:"q="+E(p.addr),street:1});
   if(A.city)tries.push({q:"q="+E([A.city,(A.state+" "+A.zip).trim()].filter(Boolean).join(", ")),approx:1});
   if(A.zip)tries.push({q:"postalcode="+E(A.zip)+"&country=us",approx:1});
