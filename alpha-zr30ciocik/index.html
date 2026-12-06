@@ -458,7 +458,7 @@ document.getElementById("pinGo").onclick=go;document.getElementById("pinIn").onk
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.079 · 2026-12-06</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.080 · 2026-12-06</span></div></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="themebtn" id="themeBtn" aria-label="Day / night"><b id="themeIco"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg></b><small id="themeTxt">day</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -865,7 +865,11 @@ function parsePaste(text,forceDrop){
       if(lu.indexOf(cu)>=0&&lu.length>cu.length)cur.addr=line;return;
     }
     if(isAddress(line)){
-      var lab=label||readLabel(""),sp=splitPlace(line);
+      var lab=label||readLabel("");
+      /* street on its own line, city/state/ZIP on the next line: put them back together */
+      if(label&&lab.notes.length&&!/^\s*\d/.test(line)){var ln=lab.notes[lab.notes.length-1];
+        if(/^\d+[A-Z]?(-\d+)?\s+[A-Za-z0-9]/i.test(ln)&&!/\$|\(\d{3}\)|\d{3}[-.\s]\d{3}[-.\s]\d{4}/.test(ln)&&!isAddress(ln)){line=ln.replace(/[,\s]+$/,"")+", "+line;lab.notes.pop()}}
+      var sp=splitPlace(line);
       var rec={action:lab.action,vehicle:lab.vehicle,type:lab.type,place:sp.place||lab.source||"",addr:sp.addr,inop:lab.inop,pay:lab.pay,method:lab.method,notes:lab.notes.slice()};
       if(!rec.type&&sp.place){var pu=plain(sp.place);for(var i=0;i<TYPE_WORDS.length;i++)if(TYPE_WORDS[i][0].test(pu)){rec.type=TYPE_WORDS[i][1];break}}
       if(sp.place&&lab.source&&plain(sp.place).indexOf(plain(lab.source))<0)rec.place=lab.source+" · "+sp.place;
