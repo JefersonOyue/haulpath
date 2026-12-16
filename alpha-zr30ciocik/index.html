@@ -483,7 +483,7 @@ document.getElementById("pinGo").onclick=go;document.getElementById("pinIn").onk
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.095 · 2026-12-09</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-a" title="Alpha">α</b>v1.096 · 2026-12-16</span></div></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="themebtn" id="themeBtn" aria-label="Day / night"><b id="themeIco"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg></b><small id="themeTxt">day</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -1174,7 +1174,7 @@ function navApp(){var a=(state.settings&&state.settings.navApp)||"tp";if(a==="ap
 function appleRoute(a,b){return mapsLeg(a,b)}
 /* live GPS for the per-leg Trucker Path buttons: each one drives from where the phone is right now */
 var LIVE=null,liveWatch=null,ROADS=null,ROADLBL=null;
-function liveHrefs(){if(!LIVE)return;document.querySelectorAll("a.tplive[data-dl]").forEach(function(a){var d=a.getAttribute("data-dl").split(",");a.href=tpUrl(LIVE,{lat:+d[0],lon:+d[1]})})}
+var TPMAIN=null;function liveHrefs(){if(!LIVE)return;if(TPMAIN)document.querySelectorAll("a.tpmain").forEach(function(a){a.href=tpUrl(LIVE,TPMAIN.to,TPMAIN.mid)});document.querySelectorAll("a.tplive[data-dl]").forEach(function(a){var d=a.getAttribute("data-dl").split(",");a.href=tpUrl(LIVE,{lat:+d[0],lon:+d[1]})})}
 function liveGps(){if(liveWatch!==null||!navigator.geolocation)return;
   try{liveWatch=navigator.geolocation.watchPosition(function(pos){LIVE={lat:pos.coords.latitude,lon:pos.coords.longitude,acc:pos.coords.accuracy,t:Date.now()};liveHrefs();if(!moveMe()&&typeof drawOver==="function")drawOver()},function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){liveWatch=null}}
 
@@ -1297,9 +1297,14 @@ function renderItin(){
     gm.appendChild(aw)}
   var grid=h("div",{cls:"navgrid"});gm.appendChild(grid);
   var tpPts=pts.filter(hasPt),tpSeq=[];tpPts.forEach(function(p){var k=ll(p);if(!tpSeq.length||ll(tpSeq[tpSeq.length-1])!==k)tpSeq.push(p)});
-  if(APP==="tp"&&tpSeq.length>1){var from=state.start.gps||!hasPt(state.start)?null:tpSeq[0];var body=from?tpSeq.slice(1):(hasPt(state.start)?tpSeq.slice(1):tpSeq);
-    var dest=body[body.length-1],mids=body.slice(0,-1);
-    grid.appendChild(h("a",{cls:"navbtn tp",href:tpUrl(from,dest,mids)},[h("span",{cls:"ni",text:"🚛"}),h("span",null,[h("b",{text:"Trucker Path"}),h("small",{text:t("navTruck")})])]))}
+  var DNt=state.done||{},lastDn=null;r.forEach(function(v){if(DNt[v.tok]&&hasPt(v.p))lastDn=v.p});
+  var tpRest=[];r.forEach(function(v){if(!DNt[v.tok]&&hasPt(v.p))tpRest.push(v.p)});if(hasPt(state.end)&&tpRest.length)tpRest.push(state.end);
+  var tpB=[];tpRest.forEach(function(p){if(!tpB.length||ll(tpB[tpB.length-1])!==ll(p))tpB.push(p)});
+  var tpFrom=LIVE||(state.start.gps&&hasPt(state.start)&&!lastDn?state.start:null)||lastDn||(hasPt(state.start)?state.start:null);
+  if(tpFrom&&tpB.length&&ll(tpB[0])===ll(tpFrom))tpB.shift();
+  TPMAIN=tpB.length?{to:tpB[tpB.length-1],mid:tpB.slice(0,-1)}:null;
+  if(APP==="tp"&&TPMAIN&&tpFrom){var dest=TPMAIN.to,mids=TPMAIN.mid,from=tpFrom;
+    grid.appendChild(h("a",{cls:"navbtn tp tpmain",href:tpUrl(from,dest,mids)},[h("span",{cls:"ni",text:"🚛"}),h("span",null,[h("b",{text:"Trucker Path"}),h("small",{text:t("navTruck")})])]))}
   else if(APP==="apple"&&r.length){
     grid.appendChild(h("a",{cls:"navbtn ap",href:mapsLeg(state.start,r[0].p),target:"_blank",rel:"noopener"},[h("span",{cls:"ni",text:""}),h("span",null,[h("b",{text:"Apple Maps"}),h("small",{text:t("navApple")})])]))}
   else{APP="google";
