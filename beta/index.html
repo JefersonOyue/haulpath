@@ -478,7 +478,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.100 · 2026-12-17</span></div><button type="button" class="hdrsend" id="hdrSend" hidden><b>📤</b><small data-t="sendBtn">Send to driver</small></button></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.101 · 2026-12-17</span></div><button type="button" class="hdrsend" id="hdrSend" hidden><b>📤</b><small data-t="sendBtn">Send to driver</small></button></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="themebtn" id="themeBtn" aria-label="Day / night"><b id="themeIco"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg></b><small id="themeTxt">day</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -831,6 +831,11 @@ function uid(){return Math.random().toString(36).slice(2,10)}
 function plain(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase()}
 var ACTION_PICK=/^(PEGAR|PEGA|BUSCAR|COLETAR|COLETA|RETIRAR|RECOGER|RECOGIDA|LEVANTAR|PICK\s*-?\s*UP|PICKUP|PU)\b/;
 var ACTION_DROP=/^(ENTREGAR|ENTREGA|LEVAR|DEJAR|LLEVAR|DELIVER|DELIVERY|DROP\s*-?\s*OFF|DROP)\b/;
+/* v1.101: "$1000 pegar hrv" — money before the action word */
+var ACT_WORDS=/^(PEGAR|PEGA|BUSCAR|COLETAR|COLETA|RETIRAR|RECOGER|RECOGIDA|LEVANTAR|PICK\s*-?\s*UP|PICKUP|PU|ENTREGAR|ENTREGA|LEVAR|DEJAR|LLEVAR|DELIVER|DELIVERY|DROP\s*-?\s*OFF|DROP)\s+/i;
+function noMoney(u){return String(u||"").replace(MONEY,"").replace(/^[\s\-–:,;|]+/,"")}
+function isAct(u){var w=noMoney(u);return ACTION_PICK.test(u)||ACTION_DROP.test(u)||ACTION_PICK.test(w)||ACTION_DROP.test(w)}
+function cleanName(n){var v=String(n||"").trim(),o;do{o=v;v=v.replace(ACT_WORDS,"").trim()}while(v!==o&&v);return v||String(n||"").trim()}
 var TYPE_WORDS=[
   [/\b(IAA|IAAI|COPART|MANHEIM|ADESA|ACV|AMERICA'?S AUTO AUCTION|LEILAO|SUBASTA|AUCTION)\b/,"auction"],
   [/\b(OFICINA|TALLER|MECANICO|MECANICA|FUNILARIA|BODY\s*SHOP|SHOP|REPAIR|GARAGE)\b/,"shop"],
@@ -855,7 +860,7 @@ function titleCase(s){return s.toLowerCase().replace(/(^|[\s\-\/])([a-zà-ÿ])/g
 function readLabel(line){
   var raw=line.trim(),u=plain(raw),out={action:"pick",type:"",source:"",vehicle:"",inop:false,pay:null,method:"",notes:[]};
   var m;
-  if(ACTION_DROP.test(u))out.action="drop";
+  if(ACTION_DROP.test(u)||ACTION_DROP.test(noMoney(u)))out.action="drop";
   m=u.match(MONEY);if(m){out.pay=m[1]?Math.round(parseFloat(m[1])*1000):parseFloat((m[2]||m[3]||m[4]||m[5]).replace(/,/g,""));}
   out.method=methodOf(u);
   if(INOP.test(u))out.inop=true;
@@ -865,6 +870,7 @@ function readLabel(line){
   var v=u.replace(ACTION_PICK,"").replace(ACTION_DROP,"").replace(INOP,"").replace(MONEY,"").replace(CASH,"").replace(PHONE,"");
   TYPE_WORDS.forEach(function(p){v=v.replace(new RegExp(p[0].source,"g"),"")});
   v=v.replace(/\b(UM|UMA|O|A|DO|DA|NA|NO|EM|DE|THE|AT|FROM)\b/g," ").replace(/[-–:,;|]+/g," ").replace(/\s+/g," ").trim();
+  v=v.replace(/^(PEGAR|PEGA|BUSCAR|COLETAR|COLETA|RETIRAR|RECOGER|RECOGIDA|LEVANTAR|PICK\s*-?\s*UP|PICKUP|PU|ENTREGAR|ENTREGA|LEVAR|DEJAR|LLEVAR|DELIVER|DELIVERY|DROP\s*-?\s*OFF|DROP)\b\s*/,"").trim();
   out.vehicle=v?titleCase(v):"";
   return out;
 }
@@ -902,10 +908,10 @@ function parsePaste(text,forceDrop){
       cur=rec;label=null;return;
     }
     var u=plain(line);
-    if(cur&&!ACTION_PICK.test(u)&&!ACTION_DROP.test(u)){           // extra line after an address: price, phone, notes
+    if(cur&&!isAct(u)){           // extra line after an address: price, phone, notes
       var x=readLabel(line);if(x.pay!=null&&cur.pay==null)cur.pay=x.pay;if(x.method&&!cur.method)cur.method=x.method;if(x.inop)cur.inop=true;cur.notes.push(line);return;
     }
-    if(label&&!ACTION_PICK.test(u)&&!ACTION_DROP.test(u)){var y=readLabel(line);label.notes.push(line);if(y.pay!=null)label.pay=y.pay;if(y.method)label.method=y.method;if(y.inop)label.inop=true;if(!label.type)label.type=y.type;return}
+    if(label&&!isAct(u)){var y=readLabel(line);label.notes.push(line);if(y.pay!=null)label.pay=y.pay;if(y.method)label.method=y.method;if(y.inop)label.inop=true;if(!label.type)label.type=y.type;return}
     var nl=readLabel(line);
     if(label&&label.pay!=null&&nl.pay==null)nl.pay=label.pay;if(label&&label.method&&!nl.method)nl.method=label.method;     // "$500" written on its own line before PEGAR
     label=nl;cur=null;
@@ -1387,7 +1393,8 @@ function renderDelList(){var box=$("delList");if(!box)return;box.textContent="";
     ul.appendChild(h("li",{cls:(has?"":"none")+(dd?" dn":"")},[h("span",{cls:"dsq",style:"border-color:"+col}),h("div",{cls:"dm"},[h("b",{text:"↓ "+stopTitle(c)}),
       h("small",{text:has?c.del.addr:t("dlNoAddr")}),h("small",{text:payOf(c)?money(payOf(c))+(c.method?" · "+mLabel(c):""):t("payNotSet")}),st]),eb]))});
   box.appendChild(ul)}
-function render(){try{repairStreets()}catch(e){}
+function fixNames(){var ch=false;(state.stops||[]).forEach(function(c){if(c&&c.vehicle){var n=cleanName(c.vehicle);if(n!==c.vehicle){c.vehicle=n;ch=true}}});if(ch)lsSet()}
+function render(){try{repairStreets()}catch(e){}try{fixNames()}catch(e){}
   try{$("fMethodOther").placeholder=t("m_otherPh")}catch(e){}
   try{paintThemeBtn()}catch(e){}
   state.settings=Object.assign({},DEFAULTS,state.settings||{});
