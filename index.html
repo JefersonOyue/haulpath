@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0e10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -354,6 +354,8 @@ select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1
 .found li{margin:2px 0}
 [hidden]{display:none!important}
 .brand{display:flex;align-items:center;gap:10px}
+.hdrsend{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:58px;max-width:78px;padding:5px 6px;border-radius:10px;border:1.5px solid #3d8bff;background:rgba(61,139,255,.15);color:var(--fg);font-family:var(--display);line-height:1}.hdrsend b{font-size:1.15rem}.hdrsend small{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.02em;text-align:center}.hdrsend[hidden]{display:none}
+
 .logo{width:44px;height:44px;flex:none;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
 .word{font-family:var(--display);font-weight:800;font-style:italic;font-size:2rem;letter-spacing:.03em;line-height:1;text-transform:uppercase}
 .word b{color:var(--accent);font-weight:800}
@@ -476,7 +478,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-o" title="Official">O</b>v1.098 · 2026-12-16</span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-o" title="Official">O</b>v1.100 · 2026-12-17</span></div><button type="button" class="hdrsend" id="hdrSend" hidden><b>📤</b><small data-t="sendBtn">Send to driver</small></button></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="themebtn" id="themeBtn" aria-label="Day / night"><b id="themeIco"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg></b><small id="themeTxt">day</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -2175,7 +2177,7 @@ function drawOver(){
     g.addEventListener("touchend",function(e){e.preventDefault();lastTouch=Date.now();tog(e)},{passive:false});g.onclick=function(e){if(Date.now()-lastTouch<700){e.stopPropagation();return}tog(e)};
     function outside(e){if(!pop.hidden&&!pop.contains(e.target)&&!g.contains(e.target)&&!e.target.closest("#infoModal"))setOpen(false)}
     document.addEventListener("touchstart",outside,{capture:true,passive:true});document.addEventListener("click",outside,true)})();
-  $("fbSend").onclick=sendFeedback;$("bugBtn").onclick=sendBug;$("copyBugBtn").onclick=copyReport;
+  $("fbSend").onclick=sendFeedback;if($("hdrSend"))$("hdrSend").onclick=openSend;$("bugBtn").onclick=sendBug;$("copyBugBtn").onclick=copyReport;
   document.querySelectorAll("[data-step]").forEach(function(b){b.onclick=function(){var a=b.getAttribute("data-step").split(",");stepDeck(a[0],+a[1])}});
   $("slotClose").onclick=function(){$("slotModal").hidden=true};$("slotModal").onclick=function(e){if(e.target===this)this.hidden=true};
   var lcBusy=false;$("loadClear").onclick=function(){if(!lcBusy){lcBusy=true;this.textContent=t("clearAllSure");var me=this;setTimeout(function(){lcBusy=false;me.textContent=t("loadClear")},3000);return}state.load={};lcBusy=false;this.textContent=t("loadClear");save();renderLoad();renderItin()};
@@ -2203,6 +2205,15 @@ window.__parsePaste=parsePaste;window.__hp={dbg:function(){return {on:hereOn(),p
 load();
 if(MODES_ON&&!getMode())$("modeModal").hidden=false;
 (function(){var imp=(location.hash||"").indexOf("#trip=")===0;var h=location.hash.slice(1);showPage(imp?"route":(PAGES.indexOf(h)>=0?h:(state.stops.length&&!state.example?"route":"pickups")),true);if(imp)try{importLink()}catch(e){reportErr("import: "+e.message)}})();
+})();
+</script>
+<script>
+/* v1.099: stop iPhone page zoom (pinch). The map keeps its own pinch zoom. */
+(function(){
+  function no(e){e.preventDefault()}
+  document.addEventListener("gesturestart",no,{passive:false});
+  document.addEventListener("gesturechange",no,{passive:false});
+  document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 })();
 </script>
 
