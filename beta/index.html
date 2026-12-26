@@ -2597,10 +2597,10 @@ function syApply(cd,force){if(!force&&syBusyUi()){clearTimeout(SY.ap);SY.ap=setT
   SY.applying=true;try{if(state.truck)s.truck=state.truck;if(state.bridge)s.bridge=state.bridge;state=s;lsSet();sySetMeta({uid:SY.user.uid,base:cd.rev,dirty:false});SY.lastD=syStr(s);render()}finally{SY.applying=false}
   var m4=syMeta();if(m4.dirty&&syStr(state)===SY.lastD){m4.dirty=false;sySetMeta(m4)}
   SY.st="ok";SY.at=Date.now();syUi()}
-function syKeep(s,from){if(syEmpty(s))return;try{localStorage.setItem(syBkKey(),JSON.stringify({t:Date.now(),from:from,s:syPack(s)}))}catch(e){}}
+function syKeep(s,from){if(syEmpty(s))return;try{var old=localStorage.getItem(syBkKey());if(old){var o=JSON.parse(old);if(o&&o.s&&!syEmpty(o.s)&&syStr(o.s)!==syStr(s))localStorage.setItem(syBkKey()+"2",old)}localStorage.setItem(syBkKey(),JSON.stringify({t:Date.now(),from:from,s:syPack(s)}))}catch(e){}}
 function syOther(){try{return JSON.parse(localStorage.getItem(syBkKey())||"null")}catch(e){return null}}
 function syDirty(){if(SY.applying)return;var m=syMeta();if(!m.uid)return;if(!m.dirty){m.dirty=true;sySetMeta(m)}syLater(1500)}
-function syLater(ms){clearTimeout(SY.timer);SY.timer=setTimeout(syPush,ms||1500)}
+function syLater(ms){ms=ms||1500;var due=Date.now()+ms;if(SY.timer&&SY.due<=due)return;clearTimeout(SY.timer);SY.due=due;SY.timer=setTimeout(function(){SY.timer=null;syPush()},ms)}
 function syPush(){if(!SY.user||!SY.fb)return;if(SY.busy){syLater(2000);return}
   var m=syMeta(),uid=SY.user.uid;if(m.uid!==uid||!m.dirty){syUi();return}
   var d=syStr(state),base=m.base||0,nr=0,F=SY.fb.F,ref=syRef();
