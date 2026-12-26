@@ -502,7 +502,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 
 <main>
   <div class="top">
-    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.108 · 2026-12-26</span></div><button type="button" class="hdrsend" id="hdrSend" hidden><b>📤</b><small data-t="sendBtn">Send to driver</small></button></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16181c"/><path d="M15 55C13 38 50 42 46 20" stroke="#ff5a1f" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M15 55C13 38 50 42 46 20" stroke="#16181c" stroke-width="2" stroke-dasharray="4 5" fill="none"/><circle cx="46" cy="15" r="9" fill="#ffc400"/><circle cx="46" cy="15" r="3.4" fill="#16181c"/></svg><div class="wordbox"><h1 class="word" aria-label="HaulPath">Haul<b>Path</b></h1><span class="vertag" id="verLine"><b class="chtag ch-b" title="Beta">β</b>v1.109 · 2026-12-26</span></div><button type="button" class="hdrsend" id="hdrSend" hidden><b>📤</b><small data-t="sendBtn">Send to driver</small></button></div>
     <div class="topbtns"><button type="button" class="langbtn" id="langBtn" aria-label="Language / Idioma / Idioma"><b id="langCode">EN</b><small data-t="changeMe">change me</small></button><button type="button" class="helpbtn" id="helpBtn"><b>?</b><small data-t="helpSmall">How to use</small></button><button type="button" class="themebtn" id="themeBtn" aria-label="Day / night"><b id="themeIco"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg></b><small id="themeTxt">day</small></button></div>
     <div class="clear" hidden aria-label="Truck height"><span><small data-t="clearance">CLEARANCE</small><b id="signH">13'-6"</b></span></div>
   </div>
@@ -709,6 +709,17 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
     <div class="status" id="fbStatus" role="status"></div>
     <div class="h2row" style="margin-top:.6rem"><button type="button" class="btn" id="bugBtn" data-t="bugBtn" style="flex:1">🐞 Report bug</button><button type="button" class="btn" id="copyBugBtn" data-t="copyBug" style="flex:1">📤 Send log</button><button type="button" class="qbtn" data-info="bugInfo" aria-label="?">?</button></div>
     <div class="status" id="bugStatus" role="status"></div>
+  </section>
+  <section aria-labelledby="syncH" data-page="config" id="syncSec" hidden>
+    <div class="h2row"><h2 id="syncH" data-t="syncT">Account and sync</h2><button type="button" class="qbtn" data-info="syncInfo" aria-label="?" style="margin-left:auto">?</button></div>
+    <p class="muted" id="syncTxt"></p>
+    <button type="button" class="big primary" id="syncIn" style="width:100%"><span data-t="syncIn">Sign in with Google</span></button>
+    <div class="h2row" id="syncRow" hidden><button type="button" class="btn" id="syncNow" data-t="syncNow" style="flex:1">Sync now</button><button type="button" class="btn" id="syncOut" data-t="syncOut" style="flex:1">Sign out</button></div>
+    <button type="button" class="big primary" id="syncPick" data-t="syncPick" style="width:100%;margin-top:8px" hidden>Choose which trip stays</button>
+    <button type="button" class="big" id="syncRestore" style="width:100%;margin-top:8px" hidden></button>
+    <div class="h2row" style="margin-top:.6rem"><button type="button" class="btn" id="bkDown" data-t="bkDown" style="flex:1">💾 Download backup</button><button type="button" class="btn" id="bkUp" data-t="bkUp" style="flex:1">📂 Load backup</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
+    <p class="hint" id="syncSt" role="status"></p>
   </section>
   <section aria-labelledby="moveH" data-page="config" id="moveSec" hidden>
     <div class="h2row"><h2 id="moveH">Beta to main app</h2><button type="button" class="qbtn" data-info="moveInfo" aria-label="?" style="margin-left:auto">?</button></div>
@@ -994,7 +1005,7 @@ function applyDrops(drops){
 
 /* ---------- storage ---------- */
 function lsGet(){try{var s=localStorage.getItem("haulPlannerBeta");return s?JSON.parse(s):null}catch(e){return null}}
-function lsSet(){try{localStorage.setItem("haulPlannerBeta",JSON.stringify(state))}catch(e){}}
+function lsSet(){try{localStorage.setItem("haulPlannerBeta",JSON.stringify(state))}catch(e){}try{syDirty()}catch(e){}}
 function save(){
   lsSet();
   clearTimeout(saveTimer);
@@ -2490,8 +2501,123 @@ function drawOver(){
   fetch("../usmap.json").then(function(r){return r.json()}).then(function(d){MAP=d;baseG=null;drawMap(fitNext)}).catch(function(){});
   fetch("../roads.json").then(function(r){return r.json()}).then(function(d){ROADS=d;ROADLBL=null;if(MAP){baseG=null;drawMap(false)}}).catch(function(){});
 })();
+/* v1.109: Google sign-in + cloud sync (Firebase). Only on when SYNC_ON. Trips leave the phone only after sign-in. HERE key is never synced. */
+var SYNC_ON=true;
+var FB_CFG={apiKey:"AIzaSyDOnyE8lfJk6RJL0mf8C5rMDpM_nzBUN_A",authDomain:"haulpath-5dc56.firebaseapp.com",projectId:"haulpath-5dc56",storageBucket:"haulpath-5dc56.firebasestorage.app",messagingSenderId:"431840005361",appId:"1:431840005361:web:3d780be3ac62fd9ec86d50"};
+var FB_BASE="https://www.gstatic.com/firebasejs/13.5.1/";
+var SY={fb:null,user:null,unsub:null,applying:false,busy:false,timer:null,st:"",cloud:null,loading:null};
+(function(){var X={
+en:{syncT:"Account and sync",syncIn:"Sign in with Google",syncOut:"Sign out",syncNow:"Sync now",syncOff:"Your trips are saved on this device only. Sign in with Google to see the same trips on your phone, iPad and computer.",syncAs:"Signed in as {e}. Your trip here syncs with your account.",syncOk:"✓ Synced {t}",syncSaving:"Saving to your account…",syncOffline:"No internet. Saved on this device. It goes up when the internet is back.",syncWait:"Choose which trip stays to start syncing.",syncPick:"Choose which trip stays",syncErr:"Sync problem: {e}",syncLoadFail:"Could not load the sign-in. Check your internet and try again.",syncNotReady:"One second, sign-in is loading. Tap again.",syncSigning:"Opening Google…",syncPopFail:"The Google window did not open or was closed. Try again. If you use HaulPath from the Home Screen icon and it never opens, use HaulPath in Safari.",syncBig:"This trip is too big to sync. Clear some old legs first.",syncAskT:"Which trip stays?",syncAsk:"Your account already has a trip with {c} car(s) (saved {w}). This device has a trip with {n} car(s). Which one stays on this device and in your account? The other one is kept as a copy here, and you can bring it back.",syncUseCloud:"Use my account trip ({c} cars)",syncUseHere:"Use this device trip ({n} cars)",syncLater:"Decide later",syncRestore:"↩ Bring back the other trip ({n} cars)",syncRestoreAsk:"Bring back the other trip ({n} car(s))? The trip you have now ({m} car(s)) is kept as the copy.",syncRestoreOk:"Bring it back",bkDown:"💾 Download backup",bkUp:"📂 Load backup",bkSaved:"✓ Backup saved. Keep that file safe.",bkBad:"This file is not a HaulPath backup.",bkAskT:"Load this backup?",bkAsk:"The backup has {n} car(s) (from {w}). Replace the trip you have now ({m} car(s))? The trip you have now is kept as a copy here.",bkOk:"Load backup",syncRules:"Your account storage is not open yet. In Firebase, open Firestore Database → Rules, paste the HaulPath rules and tap Publish. Your trip is safe on this device."},
+pt:{syncT:"Conta e sincronizar",syncIn:"Entrar com Google",syncOut:"Sair",syncNow:"Sincronizar agora",syncOff:"Suas viagens estão salvas só neste aparelho. Entre com Google para ver as mesmas viagens no celular, no iPad e no computador.",syncAs:"Entrou como {e}. A viagem daqui sincroniza com a sua conta.",syncOk:"✓ Sincronizado {t}",syncSaving:"Salvando na sua conta…",syncOffline:"Sem internet. Salvo neste aparelho. Sobe para a conta quando a internet voltar.",syncWait:"Escolha qual viagem fica para começar a sincronizar.",syncPick:"Escolher qual viagem fica",syncErr:"Problema ao sincronizar: {e}",syncLoadFail:"Não deu para carregar o login. Confira a internet e tente de novo.",syncNotReady:"Um segundo, o login está carregando. Toque de novo.",syncSigning:"Abrindo o Google…",syncPopFail:"A janela do Google não abriu ou foi fechada. Tente de novo. Se você usa o HaulPath pelo ícone da tela de início e ela nunca abre, use o HaulPath pelo Safari.",syncBig:"Essa viagem é grande demais para sincronizar. Limpe algumas pernas antigas primeiro.",syncAskT:"Qual viagem fica?",syncAsk:"Sua conta já tem uma viagem com {c} carro(s) (salva {w}). Este aparelho tem uma viagem com {n} carro(s). Qual fica neste aparelho e na sua conta? A outra fica guardada como cópia aqui, e você pode trazer de volta.",syncUseCloud:"Usar a da conta ({c} carros)",syncUseHere:"Usar a deste aparelho ({n} carros)",syncLater:"Decidir depois",syncRestore:"↩ Trazer de volta a outra viagem ({n} carros)",syncRestoreAsk:"Trazer de volta a outra viagem ({n} carro(s))? A viagem de agora ({m} carro(s)) fica guardada como cópia.",syncRestoreOk:"Trazer de volta",bkDown:"💾 Baixar backup",bkUp:"📂 Carregar backup",bkSaved:"✓ Backup salvo. Guarde esse arquivo.",bkBad:"Esse arquivo não é um backup do HaulPath.",bkAskT:"Carregar este backup?",bkAsk:"O backup tem {n} carro(s) (de {w}). Trocar a viagem de agora ({m} carro(s))? A viagem de agora fica guardada como cópia aqui.",bkOk:"Carregar backup",syncRules:"O armazenamento da sua conta ainda não está aberto. No Firebase, abra Firestore Database → Regras (Rules), cole as regras do HaulPath e toque em Publicar. Sua viagem está segura neste aparelho."},
+es:{syncT:"Cuenta y sincronizar",syncIn:"Entrar con Google",syncOut:"Salir",syncNow:"Sincronizar ahora",syncOff:"Tus viajes están guardados solo en este aparato. Entra con Google para ver los mismos viajes en el celular, el iPad y la computadora.",syncAs:"Entraste como {e}. El viaje de aquí se sincroniza con tu cuenta.",syncOk:"✓ Sincronizado {t}",syncSaving:"Guardando en tu cuenta…",syncOffline:"Sin internet. Guardado en este aparato. Sube a la cuenta cuando vuelva el internet.",syncWait:"Elige qué viaje se queda para empezar a sincronizar.",syncPick:"Elegir qué viaje se queda",syncErr:"Problema al sincronizar: {e}",syncLoadFail:"No se pudo cargar el inicio de sesión. Revisa el internet e intenta de nuevo.",syncNotReady:"Un segundo, el inicio de sesión está cargando. Toca de nuevo.",syncSigning:"Abriendo Google…",syncPopFail:"La ventana de Google no se abrió o se cerró. Intenta de nuevo. Si usas HaulPath desde el ícono de la pantalla de inicio y nunca abre, usa HaulPath en Safari.",syncBig:"Este viaje es demasiado grande para sincronizar. Borra algunos tramos viejos primero.",syncAskT:"¿Qué viaje se queda?",syncAsk:"Tu cuenta ya tiene un viaje con {c} carro(s) (guardado {w}). Este aparato tiene un viaje con {n} carro(s). ¿Cuál se queda en este aparato y en tu cuenta? El otro queda guardado como copia aquí, y lo puedes traer de vuelta.",syncUseCloud:"Usar el de la cuenta ({c} carros)",syncUseHere:"Usar el de este aparato ({n} carros)",syncLater:"Decidir después",syncRestore:"↩ Traer de vuelta el otro viaje ({n} carros)",syncRestoreAsk:"¿Traer de vuelta el otro viaje ({n} carro(s))? El viaje de ahora ({m} carro(s)) queda guardado como copia.",syncRestoreOk:"Traer de vuelta",bkDown:"💾 Bajar respaldo",bkUp:"📂 Cargar respaldo",bkSaved:"✓ Respaldo guardado. Guarda ese archivo.",bkBad:"Ese archivo no es un respaldo de HaulPath.",bkAskT:"¿Cargar este respaldo?",bkAsk:"El respaldo tiene {n} carro(s) (de {w}). ¿Cambiar el viaje de ahora ({m} carro(s))? El viaje de ahora queda guardado como copia aquí.",bkOk:"Cargar respaldo",syncRules:"El almacenamiento de tu cuenta aún no está abierto. En Firebase, abre Firestore Database → Reglas (Rules), pega las reglas de HaulPath y toca Publicar. Tu viaje está seguro en este aparato."}};
+var I={en:{syncInfoT:"Account and sync",syncInfoB:["1. Tap <b>Sign in with Google</b> and pick your Google account.","2. Do the same on your other phone, iPad or computer, in the same app (main, beta or Dispatch).","3. Now the same cars, legs and money show on all of them. A change on one shows on the others in a few seconds.","4. No internet? Keep working. It saves on the device and goes up when the internet is back.","5. First time, if the device and the account have different trips, the app asks which one stays. The other one is kept as a copy.","Your HERE key does NOT sync. Paste it once on each device.","Only you can see your trips. Not signing in is fine: the app works the same, saved on this device.","<b>Download backup</b> saves a file with this trip. <b>Load backup</b> brings it back."]},
+pt:{syncInfoT:"Conta e sincronizar",syncInfoB:["1. Toque em <b>Entrar com Google</b> e escolha sua conta Google.","2. Faça o mesmo no outro celular, no iPad ou no computador, no mesmo app (principal, beta ou Dispatch).","3. Pronto: os mesmos carros, pernas e contas aparecem em todos. O que você muda num aparece nos outros em poucos segundos.","4. Sem internet? Continue usando. Salva no aparelho e sobe quando a internet voltar.","5. Na primeira vez, se o aparelho e a conta têm viagens diferentes, o app pergunta qual fica. A outra fica guardada como cópia.","A sua chave do HERE NÃO sincroniza. Cole uma vez em cada aparelho.","Só você vê as suas viagens. Não quer entrar? Tudo bem: o app funciona igual, salvo neste aparelho.","<b>Baixar backup</b> salva um arquivo com esta viagem. <b>Carregar backup</b> traz de volta."]},
+es:{syncInfoT:"Cuenta y sincronizar",syncInfoB:["1. Toca <b>Entrar con Google</b> y elige tu cuenta de Google.","2. Haz lo mismo en el otro celular, el iPad o la computadora, en la misma app (principal, beta o Dispatch).","3. Listo: los mismos carros, tramos y cuentas salen en todos. Lo que cambias en uno sale en los otros en pocos segundos.","4. ¿Sin internet? Sigue usándola. Guarda en el aparato y sube cuando vuelva el internet.","5. La primera vez, si el aparato y la cuenta tienen viajes diferentes, la app pregunta cuál se queda. El otro queda guardado como copia.","Tu clave de HERE NO se sincroniza. Pégala una vez en cada aparato.","Solo tú ves tus viajes. ¿No quieres entrar? Está bien: la app funciona igual, guardada en este aparato.","<b>Bajar respaldo</b> guarda un archivo con este viaje. <b>Cargar respaldo</b> lo trae de vuelta."]}};
+for(var L in X){for(var k in X[L])T[L][k]=X[L][k];for(var j in I[L])INFO[L][j]=I[L][j]}})();
+function syKey(){return myKey()+"Sync"}
+function syBkKey(){return myKey()+"Other"}
+function syMeta(){try{return JSON.parse(localStorage.getItem(syKey())||"null")||{}}catch(e){return {}}}
+function sySetMeta(m){try{localStorage.setItem(syKey(),JSON.stringify(m))}catch(e){}}
+function syPack(s){var o=JSON.parse(JSON.stringify(s||{}));delete o.bridge;delete o.truck;return o}
+function syStr(s){return JSON.stringify(syPack(s))}
+function syCars(s){return s&&s.stops&&!s.example?s.stops.filter(function(c){return c}).length:0}
+function syEmpty(s){return !syCars(s)}
+function syWhen(ms){try{return new Date(ms).toLocaleString(lang()==="en"?"en-US":(lang()==="pt"?"pt-BR":"es-US"),{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}}
+function syDev(){return phoneKind?phoneKind():""}
+function syLoad(){if(SY.fb)return Promise.resolve(SY.fb);if(SY.loading)return SY.loading;
+  SY.loading=Promise.all([import(FB_BASE+"firebase-app.js"),import(FB_BASE+"firebase-auth.js"),import(FB_BASE+"firebase-firestore.js")]).then(function(m){
+    var A=m[0],U=m[1],F=m[2],app=A.initializeApp(FB_CFG);
+    SY.fb={U:U,F:F,auth:U.getAuth(app),db:F.getFirestore(app)};
+    U.onAuthStateChanged(SY.fb.auth,function(u){SY.user=u||null;if(u)syWatch();else syStop();syUi()});
+    return SY.fb}).catch(function(e){SY.loading=null;SY.st="loadFail";syUi();throw e});
+  return SY.loading}
+function syRef(){return SY.fb.F.doc(SY.fb.db,"users",SY.user.uid,"apps",myKey())}
+function syStop(){if(SY.unsub){try{SY.unsub()}catch(e){}SY.unsub=null}SY.cloud=null}
+function syWatch(){syStop();var uid=SY.user.uid;
+  SY.unsub=SY.fb.F.onSnapshot(syRef(),function(sn){if(!SY.user||SY.user.uid!==uid)return;var d=sn.exists()?sn.data():null;if(sn.metadata&&sn.metadata.hasPendingWrites)return;syGot(d)},
+    function(err){SY.st="err";SY.err=(err&&(err.code||err.message))||"?";syUi();reportErr&&reportErr("sync: "+SY.err);clearTimeout(SY.rw);SY.rw=setTimeout(function(){if(SY.user&&SY.st==="err")syWatch()},30000)})}
+function syGot(cd){if(!SY.user)return;var m=syMeta(),uid=SY.user.uid,mine=m.uid===uid;SY.cloud=cd;
+  if(!cd){
+    if(mine&&m.base>0&&!m.dirty){SY.st="ok";syUi();return}
+    if(syEmpty(state)){sySetMeta({uid:uid,base:0,dirty:false});SY.st="ok";syUi();return}
+    if(!mine)syKeep(state,"device");
+    sySetMeta({uid:uid,base:0,dirty:true});syPush();return}
+  if(mine&&cd.rev===m.base){if(m.dirty)syPush();else{SY.st="ok";syUi()}return}
+  if(mine&&!m.dirty&&cd.rev>m.base){syApply(cd,false);return}
+  var cs;try{cs=JSON.parse(cd.d)}catch(e){SY.st="err";SY.err="bad data";syUi();return}
+  if(syEmpty(state)){syApply(cd,false);return}
+  if(syStr(state)===syStr(cs)){sySetMeta({uid:uid,base:cd.rev,dirty:false});SY.lastD=cd.d;SY.st="ok";syUi();return}
+  SY.st="wait";syUi();syAsk()}
+function syBusyUi(){var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"))return true;
+  var ms=document.querySelectorAll(".modal");for(var i=0;i<ms.length;i++)if(!ms[i].hidden)return true;return false}
+function syApply(cd,force){if(!force&&syBusyUi()){clearTimeout(SY.ap);SY.ap=setTimeout(function(){if(SY.cloud&&SY.cloud.rev===cd.rev)syGot(cd)},3000);return}
+  var s;try{s=JSON.parse(cd.d)}catch(e){return}
+  SY.applying=true;try{if(state.truck)s.truck=state.truck;if(state.bridge)s.bridge=state.bridge;state=s;lsSet();sySetMeta({uid:SY.user.uid,base:cd.rev,dirty:false});SY.lastD=syStr(s);render()}finally{SY.applying=false}
+  var m4=syMeta();if(m4.dirty&&syStr(state)===SY.lastD){m4.dirty=false;sySetMeta(m4)}
+  SY.st="ok";SY.at=Date.now();syUi()}
+function syKeep(s,from){if(syEmpty(s))return;try{localStorage.setItem(syBkKey(),JSON.stringify({t:Date.now(),from:from,s:syPack(s)}))}catch(e){}}
+function syOther(){try{return JSON.parse(localStorage.getItem(syBkKey())||"null")}catch(e){return null}}
+function syDirty(){if(SY.applying)return;var m=syMeta();if(!m.uid)return;if(!m.dirty){m.dirty=true;sySetMeta(m)}syLater(1500)}
+function syLater(ms){clearTimeout(SY.timer);SY.timer=setTimeout(syPush,ms||1500)}
+function syPush(){if(!SY.user||!SY.fb)return;if(SY.busy){syLater(2000);return}
+  var m=syMeta(),uid=SY.user.uid;if(m.uid!==uid||!m.dirty){syUi();return}
+  var d=syStr(state),base=m.base||0,nr=0,F=SY.fb.F,ref=syRef();
+  if(d.length>900000){SY.st="big";syUi();return}
+  if(d===SY.lastD&&SY.cloud&&SY.cloud.rev===base){m.dirty=false;sySetMeta(m);SY.st="ok";syUi();return}
+  SY.busy=true;SY.st="saving";syUi();
+  F.runTransaction(SY.fb.db,function(tx){return tx.get(ref).then(function(sn){var c=sn.exists()?sn.data():null,cr=c?c.rev:0;
+      if(cr!==base){var e=new Error("conflict");e.cloud=c;throw e}
+      nr=cr+1;tx.set(ref,{rev:nr,t:Date.now(),dev:syDev(),v:appVer(),cars:syCars(state),d:d})})})
+  .then(function(){SY.busy=false;SY.lastD=d;SY.cloud={rev:nr,d:d,cars:syCars(state),t:Date.now()};var m2=syMeta();if(m2.uid!==uid)return;m2.base=nr;m2.dirty=syStr(state)!==d;sySetMeta(m2);SY.st="ok";SY.at=Date.now();syUi();if(m2.dirty)syLater(500)})
+  .catch(function(e){SY.busy=false;if(e&&e.message==="conflict"){var m3=syMeta();m3.dirty=true;sySetMeta(m3);if(e.cloud){SY.cloud=e.cloud;SY.st="wait";syUi();syAsk()}else syGot(null);return}
+    SY.st=(navigator.onLine===false||(e&&e.code==="unavailable"))?"offline":"err";SY.err=(e&&(e.code||e.message))||"?";syUi();syLater(20000)})}
+function syAsk(){var cd=SY.cloud;if(!cd)return;var box=$("partBody");box.textContent="";$("partH").textContent=t("syncAskT");$("partModal").hidden=false;
+  var n=syCars(state),c=cd.cars||0;box.appendChild(h("p",{text:t("syncAsk",{c:c,n:n,w:syWhen(cd.t)})}));
+  var a=h("button",{type:"button",cls:"primary",text:t("syncUseCloud",{c:c})}),b=h("button",{type:"button",cls:"primary",text:t("syncUseHere",{n:n})}),x=h("button",{type:"button",text:t("syncLater")});
+  a.onclick=function(){closePart();syKeep(state,"device");gcUse&&gcUse("sync: used account trip");syApply(cd,true)};
+  b.onclick=function(){closePart();try{syKeep(JSON.parse(cd.d),"account")}catch(e){}gcUse&&gcUse("sync: used device trip");sySetMeta({uid:SY.user.uid,base:cd.rev,dirty:true});syPush()};
+  x.onclick=function(){closePart();syUi()};
+  box.appendChild(h("div",{cls:"actions",style:"flex-direction:column"},[a,b,x]))}
+function sySignIn(){var st=$("syncSt");if(!SY.fb){st.textContent=t("syncNotReady");syLoad().catch(function(){});return}
+  var U=SY.fb.U,p=new U.GoogleAuthProvider();try{p.setCustomParameters({prompt:"select_account"})}catch(e){}
+  st.textContent=t("syncSigning");
+  U.signInWithPopup(SY.fb.auth,p).then(function(){gcUse&&gcUse("sync: signed in")}).catch(function(e){var c=(e&&e.code)||"";st.textContent=t("syncPopFail")+(c?" ("+c+")":"");reportErr&&reportErr("signin: "+c)})}
+function sySignOut(){if(!SY.fb)return;clearTimeout(SY.timer);var p=SY.user&&syMeta().dirty?syPush():null;sySetMeta({});syStop();SY.fb.U.signOut(SY.fb.auth).then(function(){SY.st="";syUi()})}
+function syRestore(){var o=syOther();if(!o||!o.s)return;var box=$("partBody");box.textContent="";$("partH").textContent=t("syncT");$("partModal").hidden=false;
+  box.appendChild(h("p",{text:t("syncRestoreAsk",{n:syCars(o.s),m:syCars(state)})}));
+  var ok=h("button",{type:"button",cls:"primary",text:t("syncRestoreOk")}),cx=h("button",{type:"button",text:t("cancel")});cx.onclick=closePart;
+  ok.onclick=function(){closePart();var cur=syPack(state);state=o.s;try{if(syEmpty(cur))localStorage.removeItem(syBkKey());else localStorage.setItem(syBkKey(),JSON.stringify({t:Date.now(),from:"swap",s:cur}))}catch(e){}save();render();syUi()};
+  box.appendChild(h("div",{cls:"actions"},[ok,cx]))}
+function bkDown(){var st=$("syncSt"),o={haulpath:"backup",key:myKey(),v:appVer(),t:Date.now(),state:syPack(state)},txt=JSON.stringify(o),
+  name="haulpath-backup-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+".json";gcUse&&gcUse("backup downloaded");
+  try{var f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"HaulPath backup"}).then(function(){st.textContent=t("bkSaved")},function(){});return}}catch(e){}
+  try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();st.textContent=t("bkSaved")}catch(e){st.textContent=t("fbOff")}}
+function bkLoad(file){var st=$("syncSt");var r=new FileReader();r.onload=function(){var o;try{o=JSON.parse(r.result)}catch(e){o=null}
+    var s=o&&o.haulpath==="backup"?o.state:(o&&o.stops?o:null);if(!s||!s.stops){st.textContent=t("bkBad");return}
+    var box=$("partBody");box.textContent="";$("partH").textContent=t("bkAskT");$("partModal").hidden=false;
+    box.appendChild(h("p",{text:t("bkAsk",{n:syCars(s),w:syWhen(o.t||Date.now()),m:syCars(state)})}));
+    var ok=h("button",{type:"button",cls:"primary",text:t("bkOk")}),cx=h("button",{type:"button",text:t("cancel")});cx.onclick=closePart;
+    ok.onclick=function(){closePart();syKeep(state,"device");state=s;save();render();syUi();gcUse&&gcUse("backup loaded")};
+    box.appendChild(h("div",{cls:"actions"},[ok,cx]))};r.readAsText(file)}
+function syUi(){var sec=$("syncSec");if(!sec||!SYNC_ON)return;sec.hidden=false;var u=SY.user,st=$("syncSt"),m=syMeta();
+  $("syncTxt").textContent=u?t("syncAs",{e:u.email||u.displayName||""}):t("syncOff");
+  $("syncIn").hidden=!!u;$("syncRow").hidden=!u;
+  $("syncPick").hidden=!(u&&SY.st==="wait"&&SY.cloud);
+  var o=syOther();$("syncRestore").hidden=!(o&&o.s&&syCars(o.s));if(o&&o.s)$("syncRestore").textContent=t("syncRestore",{n:syCars(o.s)});
+  var s=SY.st,txt="";
+  if(s==="loadFail")txt=t("syncLoadFail");else if(u){if(s==="saving")txt=t("syncSaving");else if(s==="offline")txt=t("syncOffline");else if(s==="wait")txt=t("syncWait");else if(s==="err")txt=/permission/i.test(SY.err||"")?t("syncRules"):t("syncErr",{e:SY.err||""});else if(s==="big")txt=t("syncBig");else if(s==="ok")txt=t("syncOk",{t:SY.at?syWhen(SY.at):""});}
+  if(txt||u)st.textContent=txt}
+function syInit(){if(!SYNC_ON)return;var sec=$("syncSec");if(!sec)return;sec.hidden=false;
+  $("syncIn").onclick=sySignIn;$("syncOut").onclick=sySignOut;$("syncNow").onclick=function(){var m=syMeta();if(SY.user&&m.uid!==SY.user.uid&&SY.cloud)syGot(SY.cloud);else{if(m.uid){m.dirty=true;sySetMeta(m)}syPush()}};
+  $("syncPick").onclick=syAsk;$("syncRestore").onclick=syRestore;$("bkDown").onclick=bkDown;$("bkUp").onclick=function(){$("bkFile").value="";$("bkFile").click()};
+  $("bkFile").onchange=function(){if(this.files&&this.files[0])bkLoad(this.files[0])};
+  window.addEventListener("online",function(){syLater(800)});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&syMeta().dirty)syLater(800)});
+  syUi();syLoad().catch(function(){})}
+
 window.__parsePaste=parsePaste;window.__hp={dbg:function(){return {on:hereOn(),pts:(herePts()||[]).length,busy:hereBusy,timer:!!hereTimer,truck:state.truck,ex:state.example,key:!!HERE_KEY}},fp:fpDecode,st:function(){return state},save:function(){save()},render:function(){render()}};
 load();
+try{syInit()}catch(e){reportErr("sync init: "+e.message)}
 if(MODES_ON&&!getMode())$("modeModal").hidden=false;
 (function(){var imp=isTripHash(location.hash);var h=location.hash.slice(1);showPage(imp?"route":(PAGES.indexOf(h)>=0?h:(state.stops.length&&!state.example?"route":"pickups")),true);if(imp)try{importLink()}catch(e){reportErr("import: "+e.message)}})();
 })();
